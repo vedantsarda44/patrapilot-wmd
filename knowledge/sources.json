@@ -1,0 +1,130 @@
+[
+  {
+    "id": "GOV-02",
+    "title": "Instructions for Filling of Passport Application Form and Supplementary Form (Version 3.0)",
+    "url": "https://www.passportindia.gov.in/AppOnlineProject/pdf/ApplicationformInstructionBooklet-V3.0.pdf",
+    "authority": "Ministry of External Affairs, Government of India / Passport Seva",
+    "locator": "Official 21-page PDF; p.2 describes reissue up to 10 years before expiry or within 3 years after. Table 2, p.11, reissue rows B.1–B.6: B.1 within expiry window = doc 5 + doc 1 only if address differs; B.2 after >3 years = same plus doc 41 if post-PV applies; B.3 short-validity renewal = same plus doc 26; B.4 serving government/PSU/statutory = same plus docs 50 and 51; B.5 retired government official = same plus doc 10; B.6 higher studies abroad within 10 years from expiry = same plus doc 27. Table 2, pp.11–12, also covers reissue due to damaged/lost/stolen passports and changes to applicant, parent, or spouse particulars. Table 3, pp.14–15, defines referenced documents, including 5 (old passport), 26 (evidence the short-validity cause is removed), 27 (evidence of studies abroad), 41 (out-of-turn supporting documents), 49 (Annexure F lost/damaged affidavit), and 55 (at least two public/school records in the desired changed name). Annexures C and D are printed on pp.17–18: C is the one-parent-no-consent declaration; D is the parents’/guardian’s general minor-particulars declaration.",
+    "verification": "verified"
+  },
+  {
+    "id": "GOV-03",
+    "title": "Passport Seva Document Advisory — Fresh Passport",
+    "url": "https://services1.passportindia.gov.in/psp/docAdvisor/attachmentAdvFreshInp",
+    "authority": "Ministry of External Affairs, Government of India / Passport Seva",
+    "locator": "Interactive Fresh advisor root and branch. Normal + Adult + Non-ECR Yes exposes special-case menu; None-of-Above returns mandatory present-address proof, DOB proof and any one Non-ECR category proof. Government/PSU/statutory-body checkbox result returns address + DOB; advisor notes its list is indicative and APO/RPO decision final. Browser branch evidence checked 2026-11-28; special-case branches remain incomplete.",
+    "verification": "verified"
+  },
+  {
+    "id": "GOV-04",
+    "title": "Apply for Re-Issue of Ordinary Passport",
+    "url": "https://www.passportindia.gov.in/psp/ApplyReissue",
+    "authority": "Ministry of External Affairs, Government of India / Passport Seva",
+    "locator": "Page steps 1–7; step 3 distinguishes reissue from fresh based on whether the applicant has ever held the same passport category. It links to Reissue Document Advisory. Page also says original documents are required at the booked office and application receipt printout is no longer required if appointment SMS is available.",
+    "verification": "verified"
+  },
+  {
+    "id": "GOV-06",
+    "title": "Passport Seva: Proof of Address",
+    "url": "https://services2.passportindia.gov.in/psp/ListDocuments",
+    "authority": "Ministry of External Affairs, Government of India / Passport Seva",
+    "locator": "Proof of Address table, rows 1–12, and Notes. Current text requires proof of present address only irrespective of time at that address, while the application form asks all residences during the preceding year. Notes qualify Aadhaar validation, minor parent-address proof, employer certificate, rent agreement, bank passbook, and Tatkaal-source documents.",
+    "verification": "verified"
+  },
+  {
+    "id": "GOV-07",
+    "title": "Passport Seva: Proof of Date of Birth",
+    "url": "https://www.passportindia.gov.in/psp/ListDOB",
+    "authority": "Ministry of External Affairs, Government of India / Passport Seva",
+    "locator": "Proof of Date of Birth table and Note. For birth before 1 October 2023, one of seven listed categories; on/after 1 October 2023, birth certificate only. Note: listed items 3–6 require the applicant's precise DOB (PAN, government service record/PPO, driving licence, EPIC).",
+    "verification": "verified"
+  },
+  {
+    "id": "GOV-08",
+    "title": "Passports (Amendment) Rules, 2025 — G.S.R. 156(E), Proof of Date of Birth",
+    "url": "https://egazette.gov.in/WriteReadData/2025/261358.pdf",
+    "authority": "Ministry of External Affairs; Gazette of India, Extraordinary",
+    "locator": "English text, pp. 2–3: notification dated 24 February 2025, effective on Gazette publication (28 February 2025); para 2 substitutes Schedule III, section IV, paragraph (A), subparagraph 1(b). Clause I(i)–(vii) lists seven alternatives for persons born before 1 October 2023; clause II requires the specified birth certificate for persons born on/after 1 October 2023.",
+    "verification": "verified"
+  },
+  {
+    "id": "GOV-09",
+    "title": "Passport Seva: Documents Required for Non-ECR",
+    "url": "https://services1.passportindia.gov.in/psp/onlineHtml/NonEcrDocuments",
+    "authority": "Ministry of External Affairs, Government of India / Passport Seva",
+    "locator": "Non-ECR Category / Document(s) Required table and Note. Includes qualification, government-service, age, tax, professional, seafarer, overseas-stay and permanent-immigration-visa categories with category-specific evidence and spouse/dependent qualifiers.",
+    "verification": "verified"
+  },
+  {
+    "id": "GOV-16",
+    "title": "Passports (Amendment) Rules, 2026 — G.S.R. 516(E), Schedule IV Fees",
+    "url": "https://egazette.gov.in/WriteReadData/2026/273829.pdf",
+    "authority": "Ministry of External Affairs; Gazette of India, Extraordinary",
+    "locator": "English text, pp. 3–4: notification dated 20 June 2026, Gazette dated 25 June 2026; para 1(2) effective 1 July 2026; para 2 substitutes Schedule IV fees and gives validity/discount notes. Does not amend DOB-proof clauses.",
+    "verification": "verified"
+  },
+  {
+    "id": "GOV-17",
+    "title": "Passports (Amendment) Rules, 2026 — G.S.R. 820(E), Rules 8 and 12",
+    "url": "https://egazette.gov.in/WriteReadData/2026/276294.pdf",
+    "authority": "Ministry of External Affairs; Gazette of India, Extraordinary",
+    "locator": "English text, p. 2: notification dated 15 September 2026, effective on Gazette publication (17 September 2026); para 2(a) substitutes Rule 8(1); para 2(b) substitutes Rule 12(1A) for an ordinary 36-page passport for a child below 15. No DOB amendment. The Note incorrectly says G.S.R. 156(E) dated 20 June 2026; the June 2026 Gazette is G.S.R. 516(E), while G.S.R. 156(E) is the DOB rule dated February 2025.",
+    "verification": "verified"
+  },
+  {
+    "id": "GOV-05",
+    "title": "Passport Seva: Tatkaal Passport Documents and Ineligible Categories",
+    "url": "https://www.passportindia.gov.in/psp/Tatkaalpassports",
+    "authority": "Ministry of External Affairs, Government of India / Passport Seva",
+    "locator": "Portal headings Documents Required for Tatkaal Application and List of Ineligible Categories; linked PDF section D. Applicants over age 18: any 3 from a 13-document list plus address, DOB, and Non-ECR proofs as applicable. Applicants below age 18: any 2 from items 1–6. The wording leaves exactly age 18 unclassified. Ineligible-category list is expressly indicative and may change; includes any name change, out-of-RPO present address, and enumerated fresh/reissue exclusions.",
+    "verification": "verified"
+  },
+  {
+    "id": "GOV-10",
+    "title": "Passport Seva: Annexures and Affidavits catalogue",
+    "url": "https://services1.passportindia.gov.in/psp/Annexures",
+    "authority": "Ministry of External Affairs, Government of India / Passport Seva",
+    "locator": "Current Annexures/Affidavits list: Annexure A Identity Certificate; Annexure G No Objection Certificate; Annexure H Prior Intimation Letter. Also lists C/D/F/I/J and Appendix 12. A/G/H exact PDF links are on the page.",
+    "verification": "verified"
+  },
+  {
+    "id": "GOV-11",
+    "title": "Passport Seva FAQs: Application Form and Government Employee Documents",
+    "url": "https://www.passportindia.gov.in/psp/FaqApplicationForm",
+    "authority": "Ministry of External Affairs, Government of India / Passport Seva",
+    "locator": "FAQ under Documents to be attached with application: Government/Public Sector/Statutory-body employees must provide either Annexure A Identity Certificate, Annexure G NOC, or Annexure H Prior Intimation as an additional document. FAQ maps A to no-PV issue, G to post-PV, H to pre-PV; private-bank employees are excluded. Reissue eligibility text says expiry within 3 years or due within next 10 years; aligns with booklet p.2. Change-address FAQ lists old passport proof and present-address proof.",
+    "verification": "verified"
+  },
+  {
+    "id": "GOV-18",
+    "title": "Passports (Amendment) Rules, 2019 — G.S.R. 933(E), Tatkaal age threshold",
+    "url": "https://upload.indiacode.nic.in/showfile?actid=AC_CEN_10_10_00008_196715_1517807321481&filename=gsr_933%28e%29_dated_18.12.2019_the_passports_%28amendment%29_rules%2C_2019.pdf&type=rule",
+    "authority": "Ministry of External Affairs; official India Code rule record / Gazette of India",
+    "locator": "Primary amendment PDF, p.3, clause 2(i), Schedule III section IV(C)(a): category expressly begins ‘age of 18 years and above’ for adult Tatkaal applicants. This statutory age wording resolves the portal/undertaking wording gap for threshold inclusion, subject to current document list and scheme exclusions.",
+    "verification": "verified"
+  },
+  {
+    "id": "GOV-19",
+    "title": "Passport Seva: Undertaking for Tatkaal Scheme (English)",
+    "url": "https://www.passportindia.gov.in/AppOnlineProject/pdf/Undertaking_for_Tatkaal_Scheme_English.pdf",
+    "authority": "Ministry of External Affairs, Government of India / Passport Seva",
+    "locator": "pp.1–3. P.1 lists any three docs for applicants over 18 and any two from list items 1–6 for applicants below 18, plus address/DOB/Non-ECR as applicable. Section A says details such as name, DOB and father name should match across docs; address need not match across all, but at least one selected doc must match application address. Section B has present-address-proof options and starred conditions. Section C has Non-ECR proof qualifier for first-time full-validity applicants age 15–50.",
+    "verification": "verified"
+  },
+  {
+    "id": "GOV-20",
+    "title": "Passport Manual for disclosure under the RTI Act — Tatkaal scheme chapter",
+    "url": "https://passportindia.gov.in/AppOnlineProject/pdf/Latest_Passport_Manual_for_disclosure_under_RTI_Act.pdf",
+    "authority": "Ministry of External Affairs, Government of India / Passport Seva",
+    "locator": "Chapter 7, section 2.1, adult Tatkaal age threshold (‘18 years and above’); Appendix 9 reproduces the G.S.R. 933(E) amendment. This is official explanatory manual material, with the Gazette/India Code source GOV-18 primary for the legal rule.",
+    "verification": "verified"
+  },
+  {
+    "id": "GOV-21",
+    "title": "Passport Seva FAQs: ECR and Non-ECR status",
+    "url": "https://www.passportindia.gov.in/psp/FaqServicesAvailable",
+    "authority": "Ministry of External Affairs, Government of India / Passport Seva",
+    "locator": "Current FAQs under Deletion of ECR and ECR-related questions. Passport Seva says no separate Non-ECR stamp is printed; if nothing about ECR is printed on the last page, the passport is Non-ECR. ECR passport holders taking up employment in the listed 18 countries need emigration clearance from the Protector of Emigrants before leaving India. The education route is described as matriculation or above from a recognized Board/University.",
+    "verification": "verified"
+  }
+]

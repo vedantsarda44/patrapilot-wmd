@@ -1,0 +1,19 @@
+{
+  "source_ids": ["GOV-21", "GOV-09"],
+  "topic_pattern": "\\bnon[\\s-]*ecr\\b|\\becr\\b|\\bemigration\\s+check\\b",
+  "eligibility_patterns": [
+    "\\beligib\\w*\\b", "\\bqualif\\w*\\b", "\\bcategor\\w*\\b", "\\bdocuments?\\b",
+    "\\bproof\\b", "\\bevidence\\b", "\\bcertificates?\\b", "\\bmatriculat\\w*\\b",
+    "\\bclass\\s*10\\b", "\\b10th\\b", "\\bhow\\s+(do|can)\\s+i\\s+(get|obtain|claim)\\b",
+    "\\bhow\\s+to\\s+(get|obtain|claim)\\b"
+  ],
+  "process_pattern": "\\b(change|delet\\w*|remov\\w*|updat\\w*)\\b",
+  "broader_case_pattern": "\\b(renewal|renewing)\\b.*\\b(documents?|proof|requirements?|bring|checklist)\\b|\\b(documents?|proof|requirements?|bring|checklist)\\b.*\\b(renewal|renewing)\\b",
+  "non_ecr_definition": "Non-ECR means Emigration Check Not Required. Passport Seva says it does not print a separate Non-ECR stamp: if no ECR status is printed on the passport's last page, the passport is treated as Non-ECR. Whether a person qualifies for that category is a separate question based on a listed category and its required proof.",
+  "ecr_definition": "ECR means Emigration Check Required. Passport Seva says ECR status is printed on the passport's last page. ECR passport holders taking up employment in the 18 countries listed by Passport Seva need emigration clearance from the Protector of Emigrants before leaving India. If ECR is not printed on the last page, the passport is treated as Non-ECR.",
+  "change_ecr_answer": "Passport Seva says to change ECR status, apply for a passport re-issue for deletion of ECR at a PSK or POPSK of your choice. The documents depend on the Non-ECR category you are claiming, so check the matching entry in Passport Seva's current list. This describes the application route; it does not confirm that you qualify or that a passport will be issued.",
+  "eligibility_answer": "Whether you qualify depends on meeting a Non-ECR category and providing its listed evidence. Passport Seva lists several categories; one is educational qualification of matriculation and above, for which the documents table names a Matriculation or Higher Educational Pass Certificate. The exact category and its proof matter, so the case details here do not establish personal eligibility on their own.",
+  "education_answer": "For the education route, Passport Seva lists matriculation or above from a recognized Board or University and names a Matriculation or Higher Educational Pass Certificate as evidence. A statement that you sat or passed Class 10, without the qualifying certificate details, does not let me confirm that the listed proof is met.",
+  "case_claim_note": "This case records Non-ECR as {claim}. That is the recorded application answer, not independent confirmation that the person meets a Non-ECR category or has its required proof.",
+  "case_basis_note": "This case records {basis} as the stated Non-ECR basis; the basis label alone does not confirm that the category's required proof is present."
+}

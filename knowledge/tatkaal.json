@@ -1,0 +1,30 @@
+{
+  "source_ids": ["GOV-05", "GOV-18", "GOV-19"],
+  "qualification_note": "The Gazette specifies three documents at age 18 or above and two below age 18. The Passport Seva list limits the minor options to entries 1–6 and lists the previous passport for reissue only. The undertaking asks for at least one selected document to show the address on the application. The additional list sits alongside applicable address, birth and Non-ECR evidence. Check the official undertaking and document qualifiers.",
+  "options": [
+    {"number": 1, "type": "aadhaar", "label": "Qualifying UIDAI Aadhaar", "qualifier": "Check the exact UIDAI-issued formats and verification requirements. Non-UIDAI small cut-outs or smart cards are excluded."},
+    {"number": 2, "type": "pan", "label": "PAN card"},
+    {"number": 3, "type": "student_photo_id", "label": "Student photo ID from a recognised educational institution"},
+    {"number": 4, "type": "birth_certificate", "label": "Birth certificate issued under the Registration of Births and Deaths Act, 1969"},
+    {"number": 5, "type": "ration_card", "label": "Current or updated ration card"},
+    {"number": 6, "type": "old_passport", "label": "Last passport issued", "only_application_type": "reissue"},
+    {"number": 7, "type": "voter_id", "label": "Election Photo Identity Card"},
+    {"number": 8, "type": "driving_licence", "label": "Driving licence", "qualifier": "Valid and within the jurisdiction of the state of submission."},
+    {"number": 9, "type": "bank_passbook", "label": "Bank, Kisan or Post Office passbook", "qualifier": "Applicant photo attested and latest transaction updated."},
+    {"number": 10, "type": "community_certificate", "label": "Scheduled Caste, Scheduled Tribe or Other Backward Class certificate"},
+    {"number": 11, "type": "arms_licence", "label": "Arms licence issued under the Arms Act, 1959"},
+    {"number": 12, "type": "pension_document", "label": "Qualifying pension document", "qualifier": "Examples on Passport Seva include ex-servicemen’s pension book or payment order, widow or dependent certificates, and old age pension order."},
+    {"number": 13, "type": "service_photo_id", "label": "Qualifying service photo ID", "qualifier": "Issued by a state or central government, PSU, local body or public limited company."}
+  ],
+  "checks": [
+    {"when": {"application_type": "fresh", "citizenship_basis": "registration"}, "text": "The official fresh-issue Tatkaal exclusion list includes citizenship obtained by registration."},
+    {"when": {"application_type": "fresh", "citizenship_basis": "naturalisation"}, "text": "The official fresh-issue Tatkaal exclusion list includes citizenship obtained by naturalisation."},
+    {"when": {"applicant_name_change": "yes"}, "text": "The official Tatkaal list includes an applicant name change. Confirm which formal change or correction is being requested before relying on the scheme."},
+    {"when": {"application_type": "reissue", "relative_name_change": "yes"}, "text": "The official reissue exclusion list includes a change of father, mother or spouse name. Confirm the application category with Passport Seva before the appointment."},
+    {"when": {"rpo_address_jurisdiction": "outside"}, "text": "A present address outside the RPO’s jurisdiction is on the official Tatkaal exclusion list."},
+    {"when": {"application_type": "reissue", "reissue_reason": "lost"}, "text": "Lost and stolen passport reissues are on the official Tatkaal exclusion list."},
+    {"when": {"application_type": "reissue", "reissue_reason": "stolen"}, "text": "Lost and stolen passport reissues are on the official Tatkaal exclusion list."},
+    {"when": {"application_type": "reissue", "reissue_reason": "short validity"}, "text": "The official Tatkaal list excludes reissue of short-validity passports."},
+    {"when": {"application_type": "reissue", "reissue_reason": "damaged beyond recognition"}, "text": "The official Tatkaal list excludes reissue where the passport is damaged beyond recognition."}
+  ]
+}

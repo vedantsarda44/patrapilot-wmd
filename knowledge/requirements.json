@@ -1,0 +1,102 @@
+{
+  "version": "2026-11-28.3",
+  "groups": [
+    {
+      "id": "fresh-dob-pre-cutoff", "purpose": "date_of_birth", "label": "Proof of date of birth",
+      "when": {"application_type": "fresh", "scheme": {"in": ["normal", "tatkaal"]}, "date_of_birth": {"lt": "2023-10-01"}},
+      "operator": "any", "effective_from": "2025-02-28", "source_ids": ["GOV-08", "GOV-07"],
+      "note": "Choose one applicable document showing the complete date of birth. Check the issuer and details on the original.",
+      "options": [
+        {"type": "birth_certificate", "label": "Birth certificate", "qualifier": "Issued by a registrar, municipal corporation or other authority empowered under the Registration of Births and Deaths Act, 1969.", "match_fields": ["applicant_name", "date_of_birth"]},
+        {"type": "matriculation_certificate", "label": "Transfer, school leaving or matriculation certificate", "qualifier": "From the recognised school last attended or a recognised educational board, showing the applicant’s date of birth.", "match_fields": ["applicant_name", "date_of_birth"]},
+        {"type": "pan", "label": "PAN card", "qualifier": "Issued by the Income Tax Department and showing the applicant’s date of birth.", "match_fields": ["applicant_name", "date_of_birth"]},
+        {"type": "government_service_record", "label": "Government service record extract or Pay Pension Order", "qualifier": "The extract is for government servants and the order for retired government servants. It must show the date of birth and be attested or certified by the officer in charge of the concerned ministry or department’s administration.", "match_fields": ["applicant_name", "date_of_birth"]},
+        {"type": "driving_licence", "label": "Driving licence", "qualifier": "Issued by the transport department of the concerned state and showing the date of birth.", "match_fields": ["applicant_name", "date_of_birth"]},
+        {"type": "voter_id", "label": "Election Photo Identity Card", "qualifier": "Issued by the Election Commission of India and showing the date of birth.", "match_fields": ["applicant_name", "date_of_birth"]},
+        {"type": "life_insurance_policy", "label": "Life insurance policy bond", "qualifier": "Issued by the Life Insurance Corporations of India or public companies and showing the policyholder’s date of birth.", "match_fields": ["applicant_name", "date_of_birth"]}
+      ]
+    },
+    {
+      "id": "fresh-dob-from-cutoff", "purpose": "date_of_birth", "label": "Proof of date of birth",
+      "when": {"application_type": "fresh", "scheme": {"in": ["normal", "tatkaal"]}, "date_of_birth": {"gte": "2023-10-01"}},
+      "operator": "all", "effective_from": "2025-02-28", "source_ids": ["GOV-08"],
+      "note": "The amended rule specifies a birth certificate for applicants born on or after 1 October 2023.",
+      "options": [
+        {"type": "birth_certificate", "label": "Birth certificate", "qualifier": "Issued by a registrar, municipal corporation or other authority empowered under the Registration of Births and Deaths Act, 1969.", "match_fields": ["applicant_name", "date_of_birth"]}
+      ]
+    },
+    {
+      "id": "adult-present-address", "purpose": "present_address", "label": "Proof of present address",
+      "when_any": [
+        {"application_type": "fresh", "scheme": {"in": ["normal", "tatkaal"]}, "age": {"gte": 18}},
+        {"application_type": "reissue", "scheme": "normal", "age": {"gte": 18}, "address_changed": "yes"}
+      ],
+      "when": {}, "operator": "any", "source_ids": ["GOV-02", "GOV-06"],
+      "note": "Use proof of the present address on the application. Passport Seva also asks for residential stays during the previous year on the form. See the source for document-specific conditions and additional options.",
+      "options": [
+        {"type": "aadhaar", "label": "Aadhaar letter, card or e-Aadhaar", "qualifier": "Subject to Aadhaar database validation by the authorities.", "match_fields": ["applicant_name", "present_address"]},
+        {"type": "water_bill", "label": "Water bill", "match_fields": ["applicant_name", "present_address"]},
+        {"type": "telephone_bill", "label": "Landline or postpaid mobile bill", "match_fields": ["applicant_name", "present_address"]},
+        {"type": "electricity_bill", "label": "Electricity bill", "match_fields": ["applicant_name", "present_address"]},
+        {"type": "tax_assessment_order", "label": "Income Tax Assessment Order", "match_fields": ["applicant_name", "present_address"]},
+        {"type": "voter_id", "label": "Election Commission photo ID", "match_fields": ["applicant_name", "present_address"]},
+        {"type": "gas_connection", "label": "Proof of gas connection", "match_fields": ["applicant_name", "present_address"]},
+        {"type": "employer_address_certificate", "label": "Employer’s address certificate", "qualifier": "The Passport Seva note specifies a public limited company’s letterhead with seal and excludes computerised printouts.", "match_fields": ["applicant_name", "present_address"]},
+        {"type": "spouse_passport", "label": "Spouse’s passport copy", "qualifier": "First and last page, with family details naming the applicant as spouse, and the same present address as the application.", "match_fields": ["spouse_name", "present_address"], "manual_review": true},
+        {"type": "rent_agreement", "label": "Rent agreement", "qualifier": "Review the circular linked from the official address proof list.", "match_fields": ["applicant_name", "present_address"]},
+        {"type": "bank_passbook", "label": "Photo passbook for a running bank account", "qualifier": "From a qualifying scheduled public-sector bank, scheduled private-sector Indian bank or regional rural bank.", "match_fields": ["applicant_name", "present_address"]}
+      ]
+    },
+    {
+      "id": "fresh-non-ecr", "purpose": "non_ecr", "label": "Evidence for a Non-ECR claim",
+      "when": {"application_type": "fresh", "scheme": {"in": ["normal", "tatkaal"]}, "age": {"gte": 18}, "non_ecr": "yes", "non_ecr_basis": "education"},
+      "operator": "any", "source_ids": ["GOV-02", "GOV-09"],
+      "note": "If you qualify through matriculation or a higher qualification, use the education evidence on this list. For a different qualifying category, check the corresponding evidence on Passport Seva’s full list.",
+      "options": [
+        {"type": "matriculation_certificate", "label": "Matriculation or higher educational pass certificate", "qualifier": "For the matriculation or higher-qualification category.", "match_fields": ["applicant_name"]}
+      ]
+    },
+    {
+      "id": "fresh-government-employee", "purpose": "employee_evidence", "label": "Additional evidence for current government, PSU or statutory-body employees",
+      "when": {"application_type": "fresh", "scheme": "normal", "age": {"gte": 18}, "employment_type": "government"},
+      "operator": "any", "source_ids": ["GOV-02", "GOV-11", "GOV-10"],
+      "note": "Passport Seva’s FAQ lists one of these three documents in addition to ordinary application evidence. The stated police verification route depends on the document and the case.",
+      "options": [
+        {"type": "annexure_a", "label": "Original Identity Certificate (Annexure A)", "match_fields": ["applicant_name"], "manual_review": true},
+        {"type": "annexure_g", "label": "No Objection Certificate (Annexure G)", "match_fields": ["applicant_name"], "manual_review": true},
+        {"type": "annexure_h", "label": "Prior Intimation Letter (Annexure H)", "match_fields": ["applicant_name"], "manual_review": true}
+      ]
+    },
+    {
+      "id": "expiry-old-passport", "purpose": "old_passport", "label": "Previous passport and copies",
+      "when": {"application_type": "reissue", "scheme": "normal", "age": {"gte": 18}},
+      "operator": "all", "source_ids": ["GOV-02"],
+      "note": "Bring the old passport in original and self-attested copies of its first two and last two pages, including the ECR/Non-ECR page, plus any applicable observation or validity-extension pages.",
+      "options": [
+        {"type": "old_passport", "label": "Old passport", "qualifier": "Check original and required copies physically before the appointment.", "match_fields": ["applicant_name"]}
+      ]
+    },
+    {
+      "id": "short-validity-cause", "purpose": "short_validity_evidence", "label": "Evidence that the reason for short validity no longer applies",
+      "when": {"application_type": "reissue", "scheme": "normal", "age": {"gte": 18}, "reissue_reason": "short validity"},
+      "operator": "all", "source_ids": ["GOV-02"],
+      "note": "The reissue matrix lists document 26 for short-validity passports. The relevant evidence depends on why the previous passport was issued with short validity.",
+      "options": [
+        {"type": "short_validity_cause_evidence", "label": "Evidence addressing the original short-validity condition", "manual_review": true}
+      ]
+    },
+    {
+      "id": "expiry-retired-government", "purpose": "retired_employee_evidence", "label": "Pension evidence for a retired government official",
+      "when": {"application_type": "reissue", "scheme": "normal", "age": {"gte": 18}, "employment_type": "retired government",
+               "reissue_reason": {"in": ["expiry", "expired", "due to expire", "validity expired within 3 years due to expire", "validity expired within 3 years", "validity expired more than 3 years ago"]}},
+      "operator": "all", "source_ids": ["GOV-02"],
+      "note": "The booklet’s B.5 row lists document 10 for retired government officials.",
+      "options": [
+        {"type": "pension_document", "label": "Pension Payment Order", "manual_review": true}
+      ]
+    }
+  ],
+  "appointment": [
+    {"text": "Bring applicable original documents and a set of self-attested photocopies for processing at the PSK.", "source_ids": ["GOV-03"]}
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "version": "2026-11-28.2",
+  "scope_note": "Domestic Normal reissue for applicants aged 18 or older. Does not cover consular applications, Tatkaal, minors, or the applicant’s other circumstances.",
+  "source_ids": ["GOV-02", "GOV-04"],
+  "reason_aliases": {
+    "lost": "lost_or_stolen",
+    "lost passport": "lost_or_stolen",
+    "passport lost": "lost_or_stolen",
+    "stolen": "lost_or_stolen",
+    "stolen passport": "lost_or_stolen",
+    "passport stolen": "lost_or_stolen",
+    "damaged": "damaged",
+    "damaged passport": "damaged",
+    "passport damaged": "damaged",
+    "damaged passport passport number is readable name is legible and photo is intact": "damaged",
+    "damaged beyond recognition": "damaged_beyond_recognition",
+    "passport damaged beyond recognition": "damaged_beyond_recognition"
+  },
+  "questions": {
+    "application_type": "Are you applying for a reissue or a fresh passport?",
+    "scheme": "Is this a Normal or Tatkaal application?",
+    "date_of_birth": "What is the applicant’s date of birth? This branch covers applicants aged 18 or older.",
+    "reissue_reason": "Is this reissue because the passport was lost, stolen, or damaged? If damaged, describe its condition.",
+    "address_changed": "Is the present address different from the address in the old passport?",
+    "particulars_changed": "Are you requesting any change to particulars besides the present address?",
+    "passport_number_readable": "On the damaged passport, is the passport number readable?",
+    "passport_name_legible": "On the damaged passport, is the name legible?",
+    "passport_photo_intact": "On the damaged passport, is the photo intact?",
+    "passport_damaged_beyond_recognition": "Does the Passport Seva office classify the damaged passport as damaged beyond recognition? The booklet does not define a more precise threshold.",
+    "old_passport_copy_available": "Do you have a copy of the old passport’s first two and last two pages, including the ECR/Non-ECR page? The booklet lists this copy only if available."
+  },
+  "groups": {
+    "present_address": {
+      "id": "reissue-lost-damaged-present-address",
+      "purpose": "present_address",
+      "label": "Proof of present address",
+      "operator": "any",
+      "source_ids": ["GOV-02", "GOV-06"],
+      "note": "Use the present-address proof categories and qualifiers in the official list. For the damaged-recognizable row, this is required only if the present address differs from the old passport; for the lost/stolen or beyond-recognition row, the booklet lists it without that condition.",
+      "options": [
+        {"type": "aadhaar", "label": "Aadhaar letter, card or e-Aadhaar", "qualifier": "Subject to Aadhaar database validation by the authorities.", "match_fields": ["applicant_name", "present_address"], "manual_review": true},
+        {"type": "water_bill", "label": "Water bill", "match_fields": ["applicant_name", "present_address"], "manual_review": true},
+        {"type": "telephone_bill", "label": "Landline or postpaid mobile bill", "match_fields": ["applicant_name", "present_address"], "manual_review": true},
+        {"type": "electricity_bill", "label": "Electricity bill", "match_fields": ["applicant_name", "present_address"], "manual_review": true},
+        {"type": "tax_assessment_order", "label": "Income Tax Assessment Order", "match_fields": ["applicant_name", "present_address"], "manual_review": true},
+        {"type": "voter_id", "label": "Election Commission photo ID", "match_fields": ["applicant_name", "present_address"], "manual_review": true},
+        {"type": "gas_connection", "label": "Gas connection proof", "match_fields": ["applicant_name", "present_address"], "manual_review": true},
+        {"type": "employer_address_certificate", "label": "Employer address certificate", "qualifier": "The Passport Seva note specifies a public limited company’s sealed letterhead and excludes computerised printouts.", "match_fields": ["applicant_name", "present_address"], "manual_review": true},
+        {"type": "spouse_passport", "label": "Spouse’s passport copy", "qualifier": "Family details must name the applicant as spouse and the address must match the applicant’s present address.", "match_fields": ["spouse_name", "present_address"], "manual_review": true},
+        {"type": "rent_agreement", "label": "Rent agreement", "qualifier": "Review the circular linked from the official address-proof list.", "match_fields": ["applicant_name", "present_address"], "manual_review": true},
+        {"type": "bank_passbook", "label": "Photo passbook for a running bank account", "qualifier": "From a qualifying scheduled public-sector bank, scheduled private-sector Indian bank or regional rural bank.", "match_fields": ["applicant_name", "present_address"], "manual_review": true}
+      ]
+    },
+    "date_of_birth": {
+      "id": "reissue-lost-damaged-date-of-birth",
+      "purpose": "date_of_birth",
+      "label": "Proof of date of birth",
+      "operator": "any",
+      "source_ids": ["GOV-02", "GOV-07", "GOV-08"],
+      "note": "The reissue matrix requires document 2. This option list follows the current Passport Seva categories for applicants born before 1 October 2023; check the precise-DOB and issuer conditions for the selected document.",
+      "options": [
+        {"type": "birth_certificate", "label": "Birth certificate", "qualifier": "The issuing authority and certificate details must meet the current Passport Seva conditions.", "match_fields": ["applicant_name", "date_of_birth"], "manual_review": true},
+        {"type": "matriculation_certificate", "label": "Transfer, school leaving or matriculation certificate", "qualifier": "From the recognised school last attended or recognised education board, showing date of birth.", "match_fields": ["applicant_name", "date_of_birth"], "manual_review": true},
+        {"type": "pan", "label": "PAN card", "qualifier": "Must show the applicant’s precise date of birth.", "match_fields": ["applicant_name", "date_of_birth"], "manual_review": true},
+        {"type": "government_service_record", "label": "Government service record extract or Pay Pension Order", "qualifier": "For the applicable government-service category and showing the applicant’s precise date of birth.", "match_fields": ["applicant_name", "date_of_birth"], "manual_review": true},
+        {"type": "driving_licence", "label": "Driving licence", "qualifier": "Must show the applicant’s precise date of birth.", "match_fields": ["applicant_name", "date_of_birth"], "manual_review": true},
+        {"type": "voter_id", "label": "Election Photo Identity Card", "qualifier": "Must show the applicant’s precise date of birth.", "match_fields": ["applicant_name", "date_of_birth"], "manual_review": true},
+        {"type": "life_insurance_policy", "label": "Life insurance policy bond", "qualifier": "Must show the policyholder’s date of birth.", "match_fields": ["applicant_name", "date_of_birth"], "manual_review": true}
+      ]
+    },
+    "old_passport": {
+      "id": "reissue-damaged-recognizable-old-passport",
+      "purpose": "old_passport",
+      "label": "Damaged old passport and copies",
+      "operator": "all",
+      "source_ids": ["GOV-02"],
+      "note": "For booklet row C only: damaged passport number readable, name legible and photo intact.",
+      "options": [
+        {"type": "old_passport", "label": "Old passport in original with self-attested copies", "qualifier": "Document 5: first two and last two pages, ECR/Non-ECR page, observation page if any, and validity-extension page if applicable. Inspect a damaged original in person; upload matching is not acceptance.", "match_fields": ["applicant_name"], "manual_review": true}
+      ]
+    },
+    "police_report": {
+      "id": "reissue-lost-stolen-police-report",
+      "purpose": "lost_stolen_police_report",
+      "label": "Original police report",
+      "operator": "all",
+      "source_ids": ["GOV-02"],
+      "note": "Document 28 is listed for lost, stolen or damaged-beyond-recognition reissue.",
+      "options": [
+        {"type": "other", "label": "Original police report", "qualifier": "Document 28. Keep the original and have the office assess its details.", "manual_review": true}
+      ]
+    },
+    "annexure_f": {
+      "id": "reissue-lost-damaged-annexure-f",
+      "purpose": "lost_damaged_affidavit",
+      "label": "Annexure F declaration for lost or damaged passport",
+      "operator": "all",
+      "source_ids": ["GOV-02"],
+      "note": "Document 49 is the applicant’s Annexure F declaration for a lost or damaged passport.",
+      "options": [
+        {"type": "other", "label": "Annexure F declaration", "qualifier": "The specimen asks how and when the passport was lost or damaged and asks for the date and police-station details of the FIR. It also asks about travel on the passport, TR concessions/FT allowance, NRI residence, prior PIA objections, and government-funded deportation/reimbursement. These are declaration fields, not a determination of additional evidence for an individual case; the form must be completed and assessed by the passport authority.", "manual_review": true}
+      ]
+    },
+    "prior_passport_copy": {
+      "id": "reissue-lost-stolen-prior-passport-copy",
+      "purpose": "old_passport_copy_if_available",
+      "label": "Copy of old passport, if available",
+      "operator": "all",
+      "source_ids": ["GOV-02"],
+      "note": "Document 29 is explicitly conditional on availability in booklet row D.",
+      "options": [
+        {"type": "old_passport", "label": "Self-attested old passport copy", "qualifier": "If available: first two and last two pages, including ECR/Non-ECR page.", "manual_review": true}
+      ]
+    }
+  },
+  "branches": {
+    "lost_or_stolen": {
+      "scope": "partial",
+      "group_ids": ["present_address", "date_of_birth", "police_report", "annexure_f"],
+      "gaps": ["Booklet row D says any other required documents depend on the corresponding fresh-passport case. This edge covers only the lost/stolen/beyond-recognition-specific documents and does not infer the applicant’s other circumstances."]
+    },
+    "damaged_recognizable": {
+      "scope": "partial",
+      "group_ids": ["date_of_birth", "old_passport", "annexure_f"],
+      "gaps": []
+    },
+    "damaged_beyond_recognition": {
+      "scope": "partial",
+      "group_ids": ["present_address", "date_of_birth", "police_report", "annexure_f"],
+      "gaps": ["Booklet row D says any other required documents depend on the corresponding fresh-passport case. This edge covers only the lost/stolen/beyond-recognition-specific documents and does not infer the applicant’s other circumstances."]
+    }
+  }
+}
