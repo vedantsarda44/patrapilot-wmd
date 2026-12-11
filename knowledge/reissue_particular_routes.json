@@ -1,0 +1,45 @@
+{
+  "version": "2026-12-05.5",
+  "unclassified": {
+    "title": "Confirm the exact Reissue change row",
+    "text": "The V3.0 booklet separates Reissue changes in sex, appearance, date of birth, place of birth, current address, signature and ECR deletion. Their document rows and Tatkaal wording differ. If more than one change applies, or the row is unclear, ask the Passport Seva advisor or jurisdictional Passport Office which row or combination applies. This reference does not validate evidence or establish eligibility.",
+    "source_ids": ["GOV-02", "GOV-04"]
+  },
+  "routes": {
+    "sex": {
+      "title": "Reissue · E.7 change in sex",
+      "text": "The V3.0 booklet lists old-passport document 5, sworn affidavit document 34, and document 35: hospital certification relating to the stated successfully completed sex-change operation. E.7 explicitly says it cannot be applied for under Tatkaal. These entries reproduce the booklet row; they are not legal advice or a finding that a particular person's evidence will be accepted. The listed evidence can be highly sensitive: PatraPilot does not need a medical narrative here. Confirm the current route and exact documents directly with Passport Seva before preparing or sharing them.",
+      "source_ids": ["GOV-02", "GOV-05"]
+    },
+    "appearance": {
+      "title": "Reissue · E.8 change of appearance",
+      "text": "The V3.0 booklet lists old-passport document 5 and document 36. Document 36 describes a recent photograph only for DPC/SPC/CSC applications and adds a notarised statement for the stated Sikh turban/clean-shaven photo change. The booklet separately says those centres accept only Fresh applications, so this does not establish a photo requirement for a Reissue at a PSK/POPSK. The E.8 Tatkaal cell is blank in the booklet; a blank cell does not establish eligibility. The current Tatkaal source separately lists appearance changes for screening, so confirm the exact route with Passport Seva.",
+      "source_ids": ["GOV-02", "GOV-05"]
+    },
+    "date of birth": {
+      "title": "Reissue · E.9 change or correction of date of birth",
+      "text": "The V3.0 booklet lists date-of-birth proof document 2 and old-passport document 5. Its document 37 definition adds a first-class judicial magistrate / sub-divisional magistrate civil court order when the date-of-birth change is more than two years or documents conflict. Do not treat that conditional order as a blanket item for every correction. Table 3 also defines document 42 as an affidavit stating the reason for a DOB change, but Table 2 row E.9 does not list document 42; PatraPilot does not add it as a universal requirement, so ask the Passport Office whether it applies to your case. E.9's Tatkaal cell is blank in the booklet; the current Tatkaal source separately screens date-of-birth changes. Confirm the applicable proof, any conditional document, and the route with Passport Seva.",
+      "source_ids": ["GOV-02", "GOV-05"]
+    },
+    "place of birth": {
+      "title": "Reissue · E.10 change or correction of place of birth",
+      "text": "The V3.0 booklet lists old-passport document 5, document 38 (an affidavit stating the reason for the place-of-birth change), and document 43 (proof of place of birth). Document 37 is conditional if the change crosses a State or Country boundary; its definition also calls for citizenship certificate document 7 when the change crosses a country boundary. E.10's Tatkaal cell is blank in the booklet; the current Tatkaal source separately screens place-of-birth changes. Confirm the exact facts and route with Passport Seva.",
+      "source_ids": ["GOV-02", "GOV-05"]
+    },
+    "signature": {
+      "title": "Reissue · E.12 change in signature",
+      "text": "The V3.0 booklet lists old-passport document 5 and explicitly says this row cannot be applied for under Tatkaal. The current Tatkaal source also screens signature changes. Confirm the current submission process with Passport Seva; this card does not validate a signature or evidence.",
+      "source_ids": ["GOV-02", "GOV-05"]
+    },
+    "ecr deletion": {
+      "title": "Reissue · E.15 ECR deletion",
+      "text": "The V3.0 booklet lists document 1 only if the address differs from the old passport, document 3 (proof for one applicable Non-ECR category), and old-passport document 5. The booklet prints the same document row under Normal and Tatkaal. This row does not determine which Non-ECR category you qualify for; check the current official category and its evidence, and have Passport Seva confirm the exact case.",
+      "source_ids": ["GOV-02", "GOV-09"]
+    },
+    "current address": {
+      "title": "Reissue · E.11 change in current address",
+      "text": "The V3.0 booklet lists present-address document 1 for a changed address and old-passport document 5; the row prints the same documents under Normal and Tatkaal. Its document 1 note says proof is for the present address regardless of how long the applicant has lived there, while all places of stay during the previous year must be stated in the application. This is not a 12-month utility-bill requirement. Follow any separate objection or written request from the Passport Office and ask which dated evidence it wants.",
+      "source_ids": ["GOV-02"]
+    }
+  }
+}

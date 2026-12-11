@@ -4,16 +4,30 @@
     "title": "Instructions for Filling of Passport Application Form and Supplementary Form (Version 3.0)",
     "url": "https://www.passportindia.gov.in/AppOnlineProject/pdf/ApplicationformInstructionBooklet-V3.0.pdf",
     "authority": "Ministry of External Affairs, Government of India / Passport Seva",
-    "locator": "Official 21-page PDF; p.2 describes reissue up to 10 years before expiry or within 3 years after. Table 2, p.11, reissue rows B.1–B.6: B.1 within expiry window = doc 5 + doc 1 only if address differs; B.2 after >3 years = same plus doc 41 if post-PV applies; B.3 short-validity renewal = same plus doc 26; B.4 serving government/PSU/statutory = same plus docs 50 and 51; B.5 retired government official = same plus doc 10; B.6 higher studies abroad within 10 years from expiry = same plus doc 27. Table 2, pp.11–12, also covers reissue due to damaged/lost/stolen passports and changes to applicant, parent, or spouse particulars. Table 3, pp.14–15, defines referenced documents, including 5 (old passport), 26 (evidence the short-validity cause is removed), 27 (evidence of studies abroad), 41 (out-of-turn supporting documents), 49 (Annexure F lost/damaged affidavit), and 55 (at least two public/school records in the desired changed name). Annexures C and D are printed on pp.17–18: C is the one-parent-no-consent declaration; D is the parents’/guardian’s general minor-particulars declaration.",
-    "verification": "verified"
+    "locator": "Official 21-page PDF; p.2 describes reissue up to 10 years before expiry or within 3 years after. Table 2, p.8 Fresh rows A.12–A.13: A.12 Change in name lists docs 1 in new name, 2 in old name, 3 if eligible for Non-ECR (old-name docs allowed), 13 and 55; it cannot use Tatkaal. A.13 Change/addition in surname due to marriage lists docs 1, 2, 3 if eligible, 41 if post-PV applies, and 14 or 56. Table 2, p.11, reissue rows B.1–B.6: B.1 within expiry window = doc 5 + doc 1 only if address differs; B.2 after >3 years = same plus doc 41 if post-PV applies; B.3 short-validity renewal = same plus doc 26; B.4 serving government/PSU/statutory = same plus docs 50 and 51; B.5 retired government official = same plus doc 10; B.6 higher studies abroad within 10 years from expiry = same plus doc 27. Table 2, pp.11–12, also covers reissue due to damaged/lost/stolen passports and separately lists E.1 marriage, E.2 divorce/separation, E.3 remarriage, E.4 limited phonetic spelling, E.5 major name change, E.6 government employee name change, E.13 spouse-name addition, and E.14 parent-name change. Table 3, pp.14–15, defines referenced documents, including 5 (old passport), 13 (two local newspaper clippings or concerned State Government Gazette), 14 (attested marriage certificate), 26 (evidence the short-validity cause is removed), 27 (evidence of studies abroad), 41 (out-of-turn supporting documents), 49 (Annexure F lost/damaged affidavit), 55 (at least two public/school records in the desired changed name), and 56 (joint photo declaration signed by both spouses). Annexures C and D are printed on pp.17–18: C is the one-parent-no-consent declaration; D is the parents’/guardian’s general minor-particulars declaration. Targeted live review on 2026-12-05 also checked Table 2, pp.12–13, Reissue particulars E.7–E.15: sex, appearance, DOB, place of birth, current address, signature, spouse-name addition, parent-name change, and ECR deletion. Table 3, pp.13–15, definitions checked include docs 1, 2, 3, 5, 7, 34–43. Blank Tatkaal cells are not treated as permission.",
+    "retrieved_at": "2026-11-28T03:12:04+05:30",
+    "content_type": "application/pdf",
+    "verification": "verified",
+    "verification_note": "Official 21-page PDF downloaded HTTP 200 and text-extracted locally; one scanned page warning from Firecrawl. Exact table rows and document numbers are reported as printed. Government employee reissue row B.4 (p.11) lists docs 50 and 51 together, which conflicts with current FAQ GOV-11 saying A OR G OR H; preserve source-version conflict. Table 2 E.4 (p.12) limits its one-document row to phonetic minor spelling discrepancy; E.5 is major applicant name change; E.14 is parent-name change. Spouse marriage and divorce/deletion cases have separate rows. Annexure C and D are distinct forms with distinct purposes, not interchangeable consent options. On 2026-12-05 the current official PDF at the registered URL was opened and its rendered text checked for Reissue E.7–E.15 and relevant document definitions, including conditional document 37. The local archived V3.0 PDF retains its previous SHA-256; the live file was not independently downloaded for a fresh checksum in this pass. Rows E.8–E.10 have no Tatkaal documents printed in the rendered table; runtime does not infer eligibility from those blank cells and cross-checks the current Tatkaal screen.",
+    "archive_status": "archived",
+    "sha256": "3BA564AA54D839B805064CC47C22A9194682B65DE2656C931CB25531E5745E2A",
+    "archive_path": "knowledge/raw_sources/ApplicationformInstructionBooklet-V3.0.pdf"
   },
   {
     "id": "GOV-03",
     "title": "Passport Seva Document Advisory — Fresh Passport",
     "url": "https://services1.passportindia.gov.in/psp/docAdvisor/attachmentAdvFreshInp",
     "authority": "Ministry of External Affairs, Government of India / Passport Seva",
-    "locator": "Interactive Fresh advisor root and branch. Normal + Adult + Non-ECR Yes exposes special-case menu; None-of-Above returns mandatory present-address proof, DOB proof and any one Non-ECR category proof. Government/PSU/statutory-body checkbox result returns address + DOB; advisor notes its list is indicative and APO/RPO decision final. Browser branch evidence checked 2026-11-28; special-case branches remain incomplete.",
-    "verification": "verified"
+    "locator": "Interactive Fresh advisor root and branches. Normal + Adult + Non-ECR Yes exposes special cases; None-of-Above returns mandatory present-address proof, DOB proof and any one Non-ECR category proof. On 2026-12-05 selected Normal adult government-employee branches showed address and DOB plus Annexure G (post-PV), H (pre-PV) or original A Identity Certificate (no-PV); no separate Non-ECR row appeared. Selected minor-adoption branches were tested separately for Indian and foreign parents. The Indian-parent result showed address, DOB, Annexure D and either a qualifying court-attested adoption deed with the child's photo or a plain-paper adoption declaration. The foreign-parent result conflicts with GOV-02 Table 2 B.7. Exact branch outputs and limits are in research/source_evidence.md and the dated manual transcription. The 2026-12-03 adult Change of Name output did not enumerate name evidence; do not infer that it is unnecessary. Advisor results are indicative and APO/RPO decision final; branch coverage remains partial.",
+    "retrieved_at": "2026-12-05T18:53:04+05:30",
+    "content_type": "text/html",
+    "verification": "verified",
+    "verification_note": "Official public advisor checked directly in a browser using public form choices and Continue controls; no login or application submission. The root page showed last updated 26/11/2026 on the earlier capture; the 2026-12-05 interactive form footer showed last updated 04/12/2026. Results are dynamic and indicative; selected branch outputs are manually transcribed, not archived as full page snapshots. A selected result that omits a row does not establish a universal waiver. The public root was also captured with pinned local Crawl4AI 0.9.5 (HTTP 200); its page snapshot hash is separate from the 2026-12-05 interactive branch transcription hash. The transcription records exact selected outcomes, scope and unresolved foreign-parent adoption discrepancy. Recheck the live advisor before release.",
+    "archive_status": "metadata_only",
+    "page_snapshot_path": "research/source_snapshots/GOV-03-official-page-crawl-2026-12-05.md",
+    "page_snapshot_sha256": "0cbbc89e1a3d8e4dfe55d478e5e872ba36715592c82337c4702fca39f35f8ecd",
+    "branch_transcription_path": "research/source_snapshots/GOV-03-advisor-branches-2026-12-05.md",
+    "branch_transcription_sha256": "1d9eab96c01969901649e13257fcdc2274d6dfceac66cf1f2d17788f27576a31"
   },
   {
     "id": "GOV-04",
@@ -21,7 +35,13 @@
     "url": "https://www.passportindia.gov.in/psp/ApplyReissue",
     "authority": "Ministry of External Affairs, Government of India / Passport Seva",
     "locator": "Page steps 1–7; step 3 distinguishes reissue from fresh based on whether the applicant has ever held the same passport category. It links to Reissue Document Advisory. Page also says original documents are required at the booked office and application receipt printout is no longer required if appointment SMS is available.",
-    "verification": "verified"
+    "retrieved_at": "2026-12-05T11:56:30+05:30",
+    "content_type": "text/html",
+    "verification": "verified",
+    "verification_note": "Official Passport Seva page retrieved via Firecrawl Local, HTTP 200. This page is a process overview; use the booklet/advisor for detailed reissue proofs and expiry branches. Rendered public page re-fetched with pinned local Crawl4AI 0.9.5 on 2026-12-05 (HTTP 200); full Markdown capture and SHA-256 are recorded in page_snapshot_path/page_snapshot_sha256. Current public process-overview page captured (HTTP 200). This does not replace the booklet or document advisor for detailed reissue requirements.",
+    "archive_status": "metadata_only",
+    "page_snapshot_path": "research/source_snapshots/GOV-04-official-page-crawl-2026-12-05.md",
+    "page_snapshot_sha256": "d4530e747cbfa052a9f1325c274cd5f986a7b64a9916c0429108a72bad0e050f"
   },
   {
     "id": "GOV-06",
@@ -29,7 +49,13 @@
     "url": "https://services2.passportindia.gov.in/psp/ListDocuments",
     "authority": "Ministry of External Affairs, Government of India / Passport Seva",
     "locator": "Proof of Address table, rows 1–12, and Notes. Current text requires proof of present address only irrespective of time at that address, while the application form asks all residences during the preceding year. Notes qualify Aadhaar validation, minor parent-address proof, employer certificate, rent agreement, bank passbook, and Tatkaal-source documents.",
-    "verification": "verified"
+    "retrieved_at": "2026-12-04T19:30:38+05:30",
+    "content_type": "text/html",
+    "verification": "verified",
+    "verification_note": "Current official services2 Passport Seva page returned its full Proof of Address table and notes through pinned local Crawl4AI 0.9.5 on 2026-12-04; this CLI did not expose HTTP status. An earlier Firecrawl Local retrieval returned HTTP 200. Same ListDocuments endpoint is also linked from the www host.",
+    "archive_status": "metadata_only",
+    "page_snapshot_path": "research/source_snapshots/GOV-06-present-address-crawl-2026-12-04.md",
+    "page_snapshot_sha256": "c7970310de0d31b9f849aa07cca33f438d8b12eb94087ba16c8a54b8dc31e8dd"
   },
   {
     "id": "GOV-07",
@@ -37,15 +63,32 @@
     "url": "https://www.passportindia.gov.in/psp/ListDOB",
     "authority": "Ministry of External Affairs, Government of India / Passport Seva",
     "locator": "Proof of Date of Birth table and Note. For birth before 1 October 2023, one of seven listed categories; on/after 1 October 2023, birth certificate only. Note: listed items 3–6 require the applicant's precise DOB (PAN, government service record/PPO, driving licence, EPIC).",
-    "verification": "verified"
+    "retrieved_at": "2026-12-05T11:56:32+05:30",
+    "content_type": "text/html",
+    "verification": "verified",
+    "verification_note": "Current official Passport Seva page retrieved via Firecrawl Local, HTTP 200. Matches G.S.R. 156(E)'s cohort date and list, with the portal adding a precise-DOB qualification for items 3–6. Rendered public page re-fetched with pinned local Crawl4AI 0.9.5 on 2026-12-05 (HTTP 200); full Markdown capture and SHA-256 are recorded in page_snapshot_path/page_snapshot_sha256. Current DOB table captured (HTTP 200). It retains the 1 October 2023 cutoff, seven pre-cutoff categories, post-cutoff birth-certificate requirement, and precise-DOB note for items 3–6.",
+    "archive_status": "metadata_only",
+    "page_snapshot_path": "research/source_snapshots/GOV-07-official-page-crawl-2026-12-05.md",
+    "page_snapshot_sha256": "db659d3ba266d2f5337d1db77f7eb54f59012c7a78a650a43ab1c39e2b2cba08"
   },
   {
     "id": "GOV-08",
     "title": "Passports (Amendment) Rules, 2025 — G.S.R. 156(E), Proof of Date of Birth",
     "url": "https://egazette.gov.in/WriteReadData/2025/261358.pdf",
+    "alternate_urls": [
+      "https://services1.passportindia.gov.in/AppOnlineProject/pdf/Gazette_Notification_DoB.pdf"
+    ],
     "authority": "Ministry of External Affairs; Gazette of India, Extraordinary",
     "locator": "English text, pp. 2–3: notification dated 24 February 2025, effective on Gazette publication (28 February 2025); para 2 substitutes Schedule III, section IV, paragraph (A), subparagraph 1(b). Clause I(i)–(vii) lists seven alternatives for persons born before 1 October 2023; clause II requires the specified birth certificate for persons born on/after 1 October 2023.",
-    "verification": "verified"
+    "retrieved_at": "2026-11-28T02:54:20+05:30",
+    "published_at": "2025-02-28",
+    "effective_from": "2025-02-28",
+    "content_type": "application/pdf",
+    "sha256": "0BB69AEC9BD5EA333DD1EF9A2B8766994AF72875200A11973C8F04B45DAF4DE2",
+    "archive_path": "knowledge/raw_sources/GSR-156-E-2025-egazette.pdf",
+    "mirror_archive_path": "knowledge/raw_sources/GSR-156-E-2025-Gazette-Notification-DoB.pdf",
+    "verification": "verified",
+    "verification_note": "Primary eGazette artifact fetched HTTP 200; byte-for-byte SHA-256 matches Passport Seva's government-hosted PDF mirror. English text extraction inspected, 3 pages."
   },
   {
     "id": "GOV-09",
@@ -53,7 +96,13 @@
     "url": "https://services1.passportindia.gov.in/psp/onlineHtml/NonEcrDocuments",
     "authority": "Ministry of External Affairs, Government of India / Passport Seva",
     "locator": "Non-ECR Category / Document(s) Required table and Note. Includes qualification, government-service, age, tax, professional, seafarer, overseas-stay and permanent-immigration-visa categories with category-specific evidence and spouse/dependent qualifiers.",
-    "verification": "verified"
+    "retrieved_at": "2026-12-06 (exact time not exposed by Firecrawl)",
+    "content_type": "text/html",
+    "verification": "verified",
+    "verification_note": "A fresh live Firecrawl fetch returned HTTP 200 on 2026-12-06 and its rendered Markdown includes the current Non-ECR category table and end note. The page remains dynamic and the capture is not native HTML. The Gazetted Government servant spouse row is truncated after 'issued by Registrar of'; do not infer its missing text. Preserve category-specific qualifiers and refer to the live page.",
+    "archive_status": "metadata_only",
+    "page_snapshot_path": "research/source_snapshots/GOV-09-non-ecr-firecrawl-2026-12-06.md",
+    "page_snapshot_sha256": "8edf3b88f1003a93ed9706930da3eaeda94edbfaf6b834f1c2194ad2b2c0bc7f"
   },
   {
     "id": "GOV-16",
@@ -61,7 +110,14 @@
     "url": "https://egazette.gov.in/WriteReadData/2026/273829.pdf",
     "authority": "Ministry of External Affairs; Gazette of India, Extraordinary",
     "locator": "English text, pp. 3–4: notification dated 20 June 2026, Gazette dated 25 June 2026; para 1(2) effective 1 July 2026; para 2 substitutes Schedule IV fees and gives validity/discount notes. Does not amend DOB-proof clauses.",
-    "verification": "verified"
+    "retrieved_at": "2026-11-28T02:54:20+05:30",
+    "published_at": "2026-06-25",
+    "effective_from": "2026-07-01",
+    "content_type": "application/pdf",
+    "sha256": "43B09CFF5ADF9C0ED0C297233F48ECCF25C28C3D08A6C1D764CC526D1F677486",
+    "archive_path": "knowledge/raw_sources/GSR-516-E-2026-egazette.pdf",
+    "verification": "verified",
+    "verification_note": "Primary eGazette PDF fetched HTTP 200 as application/pdf, archived and text-extracted. Fee rules effective 1 July 2026; Schedule IV note says minor passport validity is five years or until 18, while later G.S.R. 820(E) changes Rule 12(1A) for a child below 15, a conflict to preserve."
   },
   {
     "id": "GOV-17",
@@ -69,31 +125,61 @@
     "url": "https://egazette.gov.in/WriteReadData/2026/276294.pdf",
     "authority": "Ministry of External Affairs; Gazette of India, Extraordinary",
     "locator": "English text, p. 2: notification dated 15 September 2026, effective on Gazette publication (17 September 2026); para 2(a) substitutes Rule 8(1); para 2(b) substitutes Rule 12(1A) for an ordinary 36-page passport for a child below 15. No DOB amendment. The Note incorrectly says G.S.R. 156(E) dated 20 June 2026; the June 2026 Gazette is G.S.R. 516(E), while G.S.R. 156(E) is the DOB rule dated February 2025.",
-    "verification": "verified"
+    "retrieved_at": "2026-11-28T02:54:20+05:30",
+    "published_at": "2026-09-17",
+    "effective_from": "2026-09-17",
+    "content_type": "application/pdf",
+    "sha256": "00996654C857710B5E9FE0BB14F49B8E54F38A72258B7F3656450A41B17C9F31",
+    "archive_path": "knowledge/raw_sources/GSR-820-E-2026-egazette.pdf",
+    "verification": "verified",
+    "verification_note": "Primary eGazette PDF fetched HTTP 200 and text-extracted. Its note contains an internal amendment-number/date error; do not use that note as supersession evidence."
   },
   {
     "id": "GOV-05",
     "title": "Passport Seva: Tatkaal Passport Documents and Ineligible Categories",
     "url": "https://www.passportindia.gov.in/psp/Tatkaalpassports",
+    "alternate_urls": [
+      "https://www.passportindia.gov.in/psp/TatkaalPassports",
+      "https://passportindia.gov.in/AppOnlineProject/pdf/NOT_eligible_for_Tatkaal_Scheme_English.pdf"
+    ],
     "authority": "Ministry of External Affairs, Government of India / Passport Seva",
-    "locator": "Portal headings Documents Required for Tatkaal Application and List of Ineligible Categories; linked PDF section D. Applicants over age 18: any 3 from a 13-document list plus address, DOB, and Non-ECR proofs as applicable. Applicants below age 18: any 2 from items 1–6. The wording leaves exactly age 18 unclassified. Ineligible-category list is expressly indicative and may change; includes any name change, out-of-RPO present address, and enumerated fresh/reissue exclusions.",
-    "verification": "verified"
+    "locator": "Live portal headings Documents Required for Tatkaal Application and List of Ineligible Categories; linked PDF section D. Applicants over age 18: any 3 from a 13-document list plus address, DOB, and Non-ECR proofs as applicable. Applicants below age 18: any 2 from items 1–6. The wording leaves exactly age 18 unclassified. The live page was re-fetched on 5 December 2026 with pinned local Crawl4AI; it lists 'Any change in name' and the current exclusion categories. A 4 December capture said the list was indicative and may change; the 5 December rendered page did not include that sentence. Compare the dated snapshots before relying on this qualifier. The official V3 booklet has category-specific Tatkaal rows for certain marriage-related name changes and minor phonetic corrections, conflicting with the portal's broad wording; preserve the conflict and confirm with the Passport Office.",
+    "retrieved_at": "2026-12-05T01:06:31+05:30",
+    "content_type": "text/html and application/pdf",
+    "sha256": "3BA96226944F33F87A0BE0E11ABD10EC19AFBED5803ECAFCA23923CB6EF99845",
+    "archive_path": "knowledge/raw_sources/NOT_eligible_for_Tatkaal_Scheme_English.pdf",
+    "page_snapshot_path": "research/source_snapshots/GOV-05-Tatkaal-page-2026-12-05.md",
+    "page_snapshot_sha256": "5C51E09951BECABDD631371C1B8F7AD7794432EEAFE3A42AEA2EA9A878AE00C8",
+    "verification": "verified",
+    "verification_note": "The live official portal was re-fetched with the pinned local Crawl4AI 0.9.5 CLI on 2026-12-05; the page clock showed 01:06:05 IST. The crawler returned rendered text including 'Any change in name' and the current exclusion categories. Firecrawl Local returned HTTP 200 but no page text. The 4 December Firecrawl Local snapshot recorded that the exclusion list was indicative and may change; the 5 December Crawl4AI render did not include that sentence. Preserve this capture difference instead of claiming the caveat is present in the current render. The linked one-page official ineligible-category PDF is archived with SHA-256. The V3 booklet and Passport Manual have category-level name-change/Tatkaal detail that does not align cleanly with the live portal's broad phrase; confirm a specific name-change case with the Passport Office. Check the Tatkaal undertaking separately for address-matching qualifiers."
   },
   {
     "id": "GOV-10",
     "title": "Passport Seva: Annexures and Affidavits catalogue",
     "url": "https://services1.passportindia.gov.in/psp/Annexures",
     "authority": "Ministry of External Affairs, Government of India / Passport Seva",
-    "locator": "Current Annexures/Affidavits list: Annexure A Identity Certificate; Annexure G No Objection Certificate; Annexure H Prior Intimation Letter. Also lists C/D/F/I/J and Appendix 12. A/G/H exact PDF links are on the page.",
-    "verification": "verified"
+    "locator": "Current Annexures/Affidavits list: Annexure A Identity Certificate; Annexure G No Objection Certificate; Annexure H Prior Intimation Letter. Also lists C/D/F/I/J and Appendix 12. A/G/H exact PDF links are on the page. The 2026-12-05 rendered catalogue labels C as the one-parent-no-consent declaration and D as the general minor declaration; refer to GOV-22/booklet for scope and attendance details.",
+    "retrieved_at": "2026-12-05T11:56:34+05:30",
+    "content_type": "text/html",
+    "verification": "verified",
+    "verification_note": "Official current catalogue retrieved via Firecrawl Local, HTTP 200. The linked A/G/H labels align with the current FAQ; no older 2015 form was substituted. Rendered public page re-fetched with pinned local Crawl4AI 0.9.5 on 2026-12-05 (HTTP 200); full Markdown capture and SHA-256 are recorded in page_snapshot_path/page_snapshot_sha256. Current annexure catalogue captured (HTTP 200). It separately labels Annexure C for a case where one parent has not given consent and Annexure D as the general declaration for minor passports; these titles alone do not determine appointment attendance or branch applicability.",
+    "archive_status": "metadata_only",
+    "page_snapshot_path": "research/source_snapshots/GOV-10-official-page-crawl-2026-12-05.md",
+    "page_snapshot_sha256": "5d640743f5984d7d6e5cad2aa51ab11cb71358dcd5411ef63693eb4b3c0773d0"
   },
   {
     "id": "GOV-11",
     "title": "Passport Seva FAQs: Application Form and Government Employee Documents",
     "url": "https://www.passportindia.gov.in/psp/FaqApplicationForm",
     "authority": "Ministry of External Affairs, Government of India / Passport Seva",
-    "locator": "FAQ under Documents to be attached with application: Government/Public Sector/Statutory-body employees must provide either Annexure A Identity Certificate, Annexure G NOC, or Annexure H Prior Intimation as an additional document. FAQ maps A to no-PV issue, G to post-PV, H to pre-PV; private-bank employees are excluded. Reissue eligibility text says expiry within 3 years or due within next 10 years; aligns with booklet p.2. Change-address FAQ lists old passport proof and present-address proof.",
-    "verification": "verified"
+    "locator": "FAQ under Documents to be attached with application: Government/Public Sector/Statutory-body employees must provide either Annexure A Identity Certificate, Annexure G NOC, or Annexure H Prior Intimation as an additional document. FAQ maps A to no-PV issue, G to post-PV, H to pre-PV; private-bank employees are excluded. Reissue eligibility text says expiry within 3 years or due within next 10 years; aligns with booklet p.2. Change-address FAQ lists old passport proof and present-address proof. The current rendered FAQ also contains a broad 26.01.1989 DOB question answered No and linked to the DOB list; see GOV-07/GOV-08 conflict record for the later 1 October 2023 cutoff.",
+    "retrieved_at": "2026-12-05T11:56:37+05:30",
+    "content_type": "text/html",
+    "verification": "verified",
+    "verification_note": "Current public official FAQ retrieved via Firecrawl Local, HTTP 200. The same answer is repeated in two FAQ entries. It conflicts with the older booklet p.11 government-employee reissue row listing both G and H (docs 50 and 51) together; do not encode both as universally required without resolution. Rendered public page re-fetched with pinned local Crawl4AI 0.9.5 on 2026-12-05 (HTTP 200); full Markdown capture and SHA-256 are recorded in page_snapshot_path/page_snapshot_sha256. Current FAQ page captured (HTTP 200). It still asks whether a birth certificate is mandatory for applicants born on/after 26.01.1989 and answers No while linking to the DOB list. That broad FAQ wording conflicts with the later G.S.R. 156(E)/current ListDOB requirement for births on/after 01.10.2023; preserve this conflict and apply the amended cutoff for that cohort. The previously documented A/G/H versus reissue B.4 conflict remains.",
+    "archive_status": "metadata_only",
+    "page_snapshot_path": "research/source_snapshots/GOV-11-official-page-crawl-2026-12-05.md",
+    "page_snapshot_sha256": "85e42b3b19114b0b3875d291b0f6d974a3138e55a213c958102bef9b55539426"
   },
   {
     "id": "GOV-18",
@@ -101,7 +187,11 @@
     "url": "https://upload.indiacode.nic.in/showfile?actid=AC_CEN_10_10_00008_196715_1517807321481&filename=gsr_933%28e%29_dated_18.12.2019_the_passports_%28amendment%29_rules%2C_2019.pdf&type=rule",
     "authority": "Ministry of External Affairs; official India Code rule record / Gazette of India",
     "locator": "Primary amendment PDF, p.3, clause 2(i), Schedule III section IV(C)(a): category expressly begins ‘age of 18 years and above’ for adult Tatkaal applicants. This statutory age wording resolves the portal/undertaking wording gap for threshold inclusion, subject to current document list and scheme exclusions.",
-    "verification": "verified"
+    "retrieved_at": "2026-11-28T03:12:04+05:30",
+    "content_type": "application/pdf",
+    "verification": "verified",
+    "verification_note": "Parent research agent independently inspected the primary India Code PDF and supplied the exact clause. A fresh direct HTTPS attempt on 2026-12-05 failed to connect after 21.2 seconds; pinned Crawl4AI 0.9.5 again returned a null raw_markdown result. No local copy of the Gazette PDF is available. The archived official Passport Manual GOV-20 (SHA-256 5D8E5E7426BCA21CD704C1B53275784942F77E630EA995B525F867D715A24450) reproduces G.S.R. 933(E) in Appendix 9 and independently states the 18-years-and-above threshold in Chapter 7 section 2.1. This is a secondary official reproduction and does not replace the missing Gazette bytes.",
+    "archive_status": "not_archived_fetch_timeout"
   },
   {
     "id": "GOV-19",
@@ -109,22 +199,152 @@
     "url": "https://www.passportindia.gov.in/AppOnlineProject/pdf/Undertaking_for_Tatkaal_Scheme_English.pdf",
     "authority": "Ministry of External Affairs, Government of India / Passport Seva",
     "locator": "pp.1–3. P.1 lists any three docs for applicants over 18 and any two from list items 1–6 for applicants below 18, plus address/DOB/Non-ECR as applicable. Section A says details such as name, DOB and father name should match across docs; address need not match across all, but at least one selected doc must match application address. Section B has present-address-proof options and starred conditions. Section C has Non-ECR proof qualifier for first-time full-validity applicants age 15–50.",
-    "verification": "verified"
+    "retrieved_at": "2026-11-28T03:12:04+05:30",
+    "content_type": "application/pdf",
+    "sha256": "CA69BC434B8DC129387072967BFF4FAD65E3A50D1186BCDE895ED7D398236121",
+    "archive_path": "knowledge/raw_sources/Undertaking_for_Tatkaal_Scheme_English.pdf",
+    "verification": "verified",
+    "verification_note": "Official English PDF fetched HTTP 200 and text-extracted. Its over-18/below-18 wording leaves age 18 itself unstated; G.S.R. 933(E) says 18 and above. It also notes online documents may be accepted when shared/uploaded through DigiLocker at application submission.",
+    "archive_status": "archived"
   },
   {
     "id": "GOV-20",
-    "title": "Passport Manual for disclosure under the RTI Act — Tatkaal scheme chapter",
+    "title": "Latest Passport Manual for disclosure under the RTI Act",
     "url": "https://passportindia.gov.in/AppOnlineProject/pdf/Latest_Passport_Manual_for_disclosure_under_RTI_Act.pdf",
     "authority": "Ministry of External Affairs, Government of India / Passport Seva",
-    "locator": "Chapter 7, section 2.1, adult Tatkaal age threshold (‘18 years and above’); Appendix 9 reproduces the G.S.R. 933(E) amendment. This is official explanatory manual material, with the Gazette/India Code source GOV-18 primary for the legal rule.",
-    "verification": "verified"
+    "locator": "Official 72-page explanatory manual. Chapter 3 §§3.1.2, 3.1.4 and 3.2.1 discuss name-change procedure and limited minor-correction examples; Chapter 7 §2.1 covers the adult Tatkaal age threshold (‘18 years and above’); §11.4 discusses a narrow two-photo-ID exception for a Tatkaal reissue when a damaged passport photo is beyond clear recognition; Appendix 9 reproduces G.S.R. 933(E). The Gazette/India Code source GOV-18 is primary for that legal rule.",
+    "retrieved_at": "2026-11-28T03:12:04+05:30",
+    "content_type": "application/pdf",
+    "sha256": "5D8E5E7426BCA21CD704C1B53275784942F77E630EA995B525F867D715A24450",
+    "archive_path": "knowledge/raw_sources/Latest_Passport_Manual_for_disclosure_under_RTI_Act.pdf",
+    "verification": "verified",
+    "verification_note": "Official Passport Seva PDF downloaded HTTP 200 and extracted locally (72 pages). It supports the 18-and-above threshold, contains the cited Chapter 3 name guidance, and includes §11.4's narrowly scoped two-photo-ID wording for a Tatkaal reissue involving a damaged passport photo beyond clear recognition. The manual copy has no visible publication/update date; use it as explanatory context, not as a replacement for the current applicant-facing booklet or statutory source, and do not generalize the §11.4 exception to ordinary minor applications.",
+    "archive_status": "archived"
   },
   {
     "id": "GOV-21",
     "title": "Passport Seva FAQs: ECR and Non-ECR status",
     "url": "https://www.passportindia.gov.in/psp/FaqServicesAvailable",
     "authority": "Ministry of External Affairs, Government of India / Passport Seva",
-    "locator": "Current FAQs under Deletion of ECR and ECR-related questions. Passport Seva says no separate Non-ECR stamp is printed; if nothing about ECR is printed on the last page, the passport is Non-ECR. ECR passport holders taking up employment in the listed 18 countries need emigration clearance from the Protector of Emigrants before leaving India. The education route is described as matriculation or above from a recognized Board/University.",
-    "verification": "verified"
+    "locator": "Current FAQs under Deletion of ECR and ECR-related questions. Passport Seva says no separate Non-ECR stamp is printed; if nothing about ECR is printed on the last page, the passport is Non-ECR. ECR passport holders taking up employment in the listed 18 countries need emigration clearance from the Protector of Emigrants before leaving India. The education route is described as matriculation or above from a recognized Board/University. Current 2026-12-05 FAQ confirms no Non-ECR stamp; if no ECR status is printed on the last page, the passport is Non-ECR. For qualifying categories and documents use GOV-09.",
+    "retrieved_at": "2026-12-05T11:56:39+05:30",
+    "content_type": "text/html",
+    "verification": "verified",
+    "verification_note": "Official Passport Seva FAQ page located in a current search and read through its indexed answer text on 2026-11-29. The page is JavaScript-backed; the verified guidance text was returned from the official domain. Rendered public page re-fetched with pinned local Crawl4AI 0.9.5 on 2026-12-05 (HTTP 200); full Markdown capture and SHA-256 are recorded in page_snapshot_path/page_snapshot_sha256. Current FAQ page captured (HTTP 200). It confirms the Non-ECR stamp was discontinued and says ECR status is printed; if no ECR status is printed, the passport is Non-ECR. Use GOV-09 for current qualifying document categories.",
+    "archive_status": "metadata_only",
+    "page_snapshot_path": "research/source_snapshots/GOV-21-official-page-crawl-2026-12-05.md",
+    "page_snapshot_sha256": "d9fe47cb7e285da4ae771f638971d19727254591a4be49d2356376040e9be4ca"
+  },
+  {
+    "id": "GOV-22",
+    "title": "Passport Seva: Special Cases of Minors Requiring Passports",
+    "url": "https://services1.passportindia.gov.in/psp/SplCaseOfMinorsReqPassport",
+    "authority": "Ministry of External Affairs, Government of India / Passport Seva",
+    "locator": "Current online page, section “Annexure C and D: Their applicability and differentiation,” item 2. For normal cases Annexure D is signed by both parents; the separate attendance instruction says both parents, or one parent carrying both parents’ passports, shall be present at issue of a minor’s fresh or reissued passport. It also lists distinct conditions for custody and special family situations.",
+    "retrieved_at": "2026-12-04",
+    "content_type": "text/html",
+    "verification": "verified",
+    "verification_note": "Re-fetched using Firecrawl Local's local-browser engine on 2026-12-04; HTTP 200, zero credits, full rendered Markdown retained (9,452 characters) and SHA-256 checked. The page separately states that Annexure D is signed by both parents in normal cases and that both parents, or one parent carrying both passports, shall be present at issuance. It also distinguishes custody, separation, adoption, and other family branches; their individual evidence still needs branch-specific review.",
+    "archive_status": "metadata_only",
+    "page_snapshot_path": "research/source_snapshots/GOV-22-special-minors-2026-12-04.md",
+    "page_snapshot_sha256": "78A792948A7DCF61D4A3D4C597FD25B301AEB10505C3E051F7BCF60D78857DDF",
+    "capture_metadata": {
+      "runtime": "Firecrawl Local local-browser",
+      "http_status": 200,
+      "credits_used": 0,
+      "markdown_chars": 9452,
+      "full_page_archived": true
+    }
+  },
+  {
+    "id": "GOV-23",
+    "title": "Passport Seva FAQs: Police Verification",
+    "url": "https://services1.passportindia.gov.in/psp/FaqPoliceVerification",
+    "authority": "Ministry of External Affairs, Government of India / Passport Seva",
+    "locator": "Current online page, “Minor” answer: generally no police verification for minors up to age 18 with validity limited to five years if either or both parents hold a valid passport, a parent’s name is mentioned in the spouse’s passport, and both-parent consent is available as Annexure D. Children aged 15–18 can choose 10-year validity on pre-PV basis. The page says the Passport Office makes the final decision on police-verification mode.",
+    "retrieved_at": "2026-12-04",
+    "content_type": "text/html",
+    "verification": "verified",
+    "verification_note": "Re-fetched using Firecrawl Local's local-browser engine on 2026-12-04; HTTP 200, zero credits, full rendered Markdown retained (12,361 characters) and SHA-256 checked. It describes a conditional no-PV route for minors using a five-year-validity passport and says 15–18 applicants selecting ten-year validity are on pre-PV; it does not guarantee either outcome for an individual case. The Passport Office decides the final verification mode.",
+    "archive_status": "metadata_only",
+    "page_snapshot_path": "research/source_snapshots/GOV-23-police-verification-2026-12-04.md",
+    "page_snapshot_sha256": "506C5457AC27693A6AA849BE6C9EC7AE9416D38DAD647A390073E563052FCCA8",
+    "capture_metadata": {
+      "runtime": "Firecrawl Local local-browser",
+      "http_status": 200,
+      "credits_used": 0,
+      "markdown_chars": 12361,
+      "full_page_archived": true
+    }
+  },
+  {
+    "id": "GOV-24",
+    "title": "Passport Seva: Interactive Re-issue Document Advisor",
+    "url": "https://www.passportindia.gov.in/psp/docAdvisor/reissuePassport",
+    "authority": "Ministry of External Affairs, Government of India / Passport Seva",
+    "locator": "Public interactive Document Advisor. On 2026-12-03, tested Normal / Adult / Others / same address / Non-ECR yes across all eight offered reissue-case choices; also tested Validity Due to Expire for serving Government/PSU/Statutory Body and Retired Government Official with same address and Non-ECR yes. Observed exact mandatory/optional table rows and the on-page note that results are indicative and APO/RPO decisions are final. Selected branch details are transcribed in research/source_evidence.md and knowledge/coverage.json.",
+    "retrieved_at": "2026-12-05T11:56:42+05:30",
+    "content_type": "text/html",
+    "verification": "verified",
+    "verification_note": "The official advisor was interacted with directly in a browser without login. Results are branch-specific and dynamic; only the states listed in the locator were observed. The result page requires form interaction and no complete HTML snapshot was retained. Original documents and one self-attested photocopy set are required; the on-page note says advisor information is indicative and APO/RPO decisions are final. Rendered public page re-fetched with pinned local Crawl4AI 0.9.5 on 2026-12-05 (HTTP 200); full Markdown capture and SHA-256 are recorded in page_snapshot_path/page_snapshot_sha256. Current public advisor root captured (HTTP 200); the snapshot shows input fields and notes but no selected dynamic result branch. The selected branch transcriptions dated 2026-12-03 remain the only branch evidence; no branch was retested in this capture.",
+    "archive_status": "metadata_only",
+    "page_snapshot_path": "research/source_snapshots/GOV-24-official-page-crawl-2026-12-05.md",
+    "page_snapshot_sha256": "3b6ac97a2ae3873ef559d31250f50cccbd4dddec78eab74dd352df4ba4fed2ed"
+  },
+  {
+    "id": "GOV-25",
+    "title": "Passport Seva: Published objection code actions",
+    "url": "https://www.passportindia.gov.in/psp/viewObjectionAction",
+    "authority": "Ministry of External Affairs, Government of India / Passport Seva",
+    "locator": "The current indexed Objection List exposes OBJ02 (stamped photograph prevents scanning/printing; submit a white/light-background photograph and a duly filled fresh application form, with reference to booklet section B), OBJ05 (father/mother name in a furnished document differs; give clarification), and OBJ08 (incomplete repatriation details; complete Form section 8.6 and Supplementary Form section 7.6 details and appear at the Passport Office). Only these three entries were visible in the extracted page text; this is not a claim that all objections or local instructions are listed.",
+    "retrieved_at": "2026-12-04T18:34:59Z",
+    "content_type": "text/html",
+    "verification": "verified",
+    "verification_note": "Re-fetched from the official Passport Seva URL with Firecrawl Local's local-browser engine on 2026-12-05 IST (HTTP 200, zero credits). The complete rendered page returned three objection rows; its dated rendered Markdown snapshot is retained separately from any native HTML. The visible page is not asserted to be an exhaustive nationwide or regional objection-code catalogue.",
+    "archive_status": "metadata_only",
+    "page_snapshot_path": "research/source_snapshots/GOV-25-objection-actions-2026-12-05.md",
+    "page_snapshot_sha256": "f8c8faf7113b4010def591825872923d247416f61fc1f97d0f724b50975a0b41"
+  },
+  {
+    "id": "GOV-26",
+    "title": "Passport Seva FAQs: Appeal",
+    "url": "https://services1.passportindia.gov.in/psp/FaqAppeal",
+    "authority": "Ministry of External Affairs, Government of India / Passport Seva",
+    "locator": "The full rendered Appeal FAQ says an applicant may log an online appeal after adverse action such as application rejection/refusal or passport impounding/revocation; it requires the official notification/speaking order and relevant supporting documents, shows a Rs. 25 fee, and describes offline filing for non-live Mission/Post/Other file numbers. Payment, upload, hearing, tracking, and other FAQ details are in the dated snapshot. Verify current portal instructions and fee; an ordinary pending objection is not identified as the appeal trigger.",
+    "retrieved_at": "2026-12-04T18:34:59Z",
+    "content_type": "text/html",
+    "verification": "verified",
+    "verification_note": "Re-fetched from the official Passport Seva URL with Firecrawl Local's local-browser engine on 2026-12-05 IST (HTTP 200, zero credits). The full rendered FAQ is retained as a dated Markdown snapshot; it is not native HTML and may change. The page displays a Rs. 25 fee; applicants should confirm the current amount and instructions in the live portal.",
+    "archive_status": "metadata_only",
+    "page_snapshot_path": "research/source_snapshots/GOV-26-appeal-faq-2026-12-05.md",
+    "page_snapshot_sha256": "548e76e343142544c13e5dd828ad35de600efc30a150c34f64ab751c3037600a"
+  },
+  {
+    "id": "GOV-27",
+    "title": "Passport Seva FAQs: Call Centre and show-cause notices",
+    "url": "https://www.passportindia.gov.in/psp/FaqCallCentre",
+    "authority": "Ministry of External Affairs, Government of India / Passport Seva",
+    "locator": "Call Centre FAQ: a show-cause notice cannot be answered through a call-centre executive; the applicant must send a written or typed reply to the respective authority by post or personally meet the officer concerned. The page separately says passport loss should be reported immediately to the nearest police station and Passport Office or Indian Mission if abroad.",
+    "retrieved_at": "2026-12-04T18:34:59Z",
+    "content_type": "text/html",
+    "verification": "verified",
+    "verification_note": "Re-fetched from the official Passport Seva URL with Firecrawl Local's local-browser engine on 2026-12-05 IST (HTTP 200, zero credits). The full rendered FAQ is retained as a dated Markdown snapshot; it is not native HTML and may change. The show-cause answer says a call-centre executive cannot accept the reply; use the notice to confirm the relevant authority and current submission instructions.",
+    "archive_status": "metadata_only",
+    "page_snapshot_path": "research/source_snapshots/GOV-27-call-centre-faq-2026-12-05.md",
+    "page_snapshot_sha256": "de3b51edf09dad14e69d2b08e402811d2fcb7b254a1a9d73187fac620d669ad7"
+  },
+  {
+    "id": "GOV-28",
+    "title": "Passport Seva Citizen Charter — July 2026, grievance redressal",
+    "url": "https://www.passportindia.gov.in/AppOnlineProject/pdf/Citizen_Charter.pdf",
+    "authority": "Ministry of External Affairs, Government of India / Passport Seva",
+    "locator": "July 2026 Citizen Charter, Grievance Redressal: complaints about non-compliance with service standards, service-delivery failure, or PIA functioning may be logged through CPGRAMS, the Passport Seva grievance portal, or the toll-free call centre. This is a service-grievance route and is distinct from an appeal against adverse action.",
+    "retrieved_at": "2026-12-04T23:40:35+05:30",
+    "content_type": "application/pdf",
+    "verification": "verified",
+    "verification_note": "The official Passport Seva URL was fetched directly over HTTPS on 2026-12-04 (HTTP 200, application/pdf), downloaded as an 11-page PDF, hashed and text-extracted locally. The charter states ordinary passport service timelines (fresh up to 30 working days; reissue up to 7 days without pre-PV or up to 30 days where PV is required, excluding PV time; Tatkaal up to 3 working days subject to eligibility) and says these timelines start only after complete documentation and remain subject to the issuing authority and required clearances. Its grievance channels are distinct from the appeal process. No external model was used to parse the PDF.",
+    "archive_status": "archived",
+    "sha256": "5DC24AADFB2ED993BD4EA8AD46D99E800702FFF12092A99504678952F9C13464",
+    "archive_path": "knowledge/raw_sources/Citizen_Charter_July_2026.pdf"
   }
 ]

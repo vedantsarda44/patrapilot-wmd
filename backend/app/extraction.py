@@ -37,6 +37,14 @@ DOCUMENT_TYPES = frozenset(
         "receipt",
         "birth_certificate",
         "matriculation_certificate",
+        "diploma_pass_certificate",
+        "nursing_certificate",
+        "professional_degree_certificate",
+        "immigration_visa",
+        "permanent_resident_card",
+        "passport_pages_travel_history",
+        "overseas_travel_statement",
+        "continuous_discharge_certificate",
         "aadhaar",
         "old_passport",
         "pan",
@@ -51,14 +59,19 @@ DOCUMENT_TYPES = frozenset(
         "gas_connection",
         "employer_address_certificate",
         "spouse_passport",
+        "tatkaal_undertaking",
         "rent_agreement",
         "bank_passbook",
         "annexure_a",
         "annexure_c",
         "annexure_d",
+        "adoption_deed",
+        "adoption_declaration",
         "annexure_g",
         "annexure_h",
+        "objection_notice",
         "parent_passport",
+        "marriage_certificate",
         "student_photo_id",
         "ration_card",
         "community_certificate",
@@ -254,9 +267,21 @@ def extract(data: bytes, document_type: str | None = None) -> dict[str, Any]:
     warnings.extend(source_warnings)
 
     combined_text = "\n".join(page.text for page in pages)
-    inferred_type = _infer_document_type(combined_text)
+    reference_material = _looks_like_public_reference_material(combined_text)
+    inferred_type = "other" if reference_material else _infer_document_type(combined_text)
+    is_tatkaal_undertaking = inferred_type == "tatkaal_undertaking"
     final_type = asserted_type or inferred_type
     type_source = "user_assertion" if asserted_type else "content_inferred"
+    if reference_material:
+        warnings.append(
+            "This looks like a government instruction, service, or rule document rather than "
+            "a personal record. No applicant fields were extracted; upload your own document."
+        )
+    elif is_tatkaal_undertaking:
+        warnings.append(
+            "This is a Tatkaal undertaking form. Its printed document list is not evidence from "
+            "your own records; review any completed selections manually. No applicant fields were extracted."
+        )
     if asserted_type and inferred_type != "other" and asserted_type != inferred_type:
         warnings.append(
             f"The supplied document type '{asserted_type}' is a user assertion; "
@@ -268,8 +293,11 @@ def extract(data: bytes, document_type: str | None = None) -> dict[str, Any]:
     lines, lines_truncated = _make_lines(pages)
     if lines_truncated:
         warnings.append(f"Field scanning stopped at the {MAX_EXTRACTED_LINES}-line processing limit.")
-    fields, field_warnings = _extract_fields(lines, final_type)
-    warnings.extend(field_warnings)
+    if reference_material or is_tatkaal_undertaking:
+        fields = {}
+    else:
+        fields, field_warnings = _extract_fields(lines, final_type)
+        warnings.extend(field_warnings)
 
     readable = any(page.text.strip() for page in pages)
     if any(
@@ -322,9 +350,20 @@ def _normalize_document_type(value: str) -> str:
         "passport_application_form": "application",
         "appointment_receipt": "receipt",
         "payment_receipt": "receipt",
+        "objection_letter": "objection_notice",
+        "objection_memo": "objection_notice",
+        "passport_objection": "objection_notice",
         "birthcertificate": "birth_certificate",
         "school_certificate": "matriculation_certificate",
         "matriculation": "matriculation_certificate",
+        "diploma": "diploma_pass_certificate",
+        "polytechnic_diploma": "diploma_pass_certificate",
+        "nursing_certificate": "nursing_certificate",
+        "professional_degree": "professional_degree_certificate",
+        "permanent_immigration_visa": "immigration_visa",
+        "permanent_resident_card": "permanent_resident_card",
+        "travel_history_statement": "overseas_travel_statement",
+        "cdc": "continuous_discharge_certificate",
         "aadhaar_card": "aadhaar",
         "aadhar": "aadhaar",
         "aadhar_card": "aadhaar",
@@ -347,6 +386,9 @@ def _normalize_document_type(value: str) -> str:
         "gas_bill": "gas_connection",
         "employer_certificate": "employer_address_certificate",
         "spouse_passport": "spouse_passport",
+        "tatkaal_undertaking_form": "tatkaal_undertaking",
+        "tatkaal_scheme_undertaking": "tatkaal_undertaking",
+        "tatkal_undertaking": "tatkaal_undertaking",
         "parent_passports": "parent_passport",
         "parent_passport_copy": "parent_passport",
         "rental_agreement": "rent_agreement",
@@ -356,10 +398,12 @@ def _normalize_document_type(value: str) -> str:
     if normalized not in DOCUMENT_TYPES:
         raise ExtractionError(
             "Unsupported document_type. Use application, receipt, birth_certificate, "
-            "matriculation_certificate, aadhaar, old_passport, pan, government_service_record, "
+            "matriculation_certificate, diploma_pass_certificate, nursing_certificate, professional_degree_certificate, "
+            "immigration_visa, permanent_resident_card, passport_pages_travel_history, overseas_travel_statement, "
+            "continuous_discharge_certificate, aadhaar, old_passport, pan, government_service_record, "
             "driving_licence, voter_id, life_insurance_policy, water_bill, telephone_bill, "
             "electricity_bill, tax_assessment_order, gas_connection, employer_address_certificate, "
-            "spouse_passport, parent_passport, annexure_c, annexure_d, rent_agreement, bank_passbook, or other."
+            "spouse_passport, tatkaal_undertaking, parent_passport, marriage_certificate, annexure_c, annexure_d, adoption_deed, adoption_declaration, objection_notice, rent_agreement, bank_passbook, or other."
         )
     return normalized
 
@@ -486,9 +530,8 @@ def _extract_image_pages(data: bytes) -> tuple[list[_PageText], list[dict[str, A
     pages: list[_PageText] = []
     metadata: list[dict[str, Any]] = []
     result_warnings: list[str] = []
-    engine, issue = _create_ocr_engine()
-    if issue:
-        result_warnings.append(issue)
+    engine: Any | None = None
+    engine_checked = False
     total_chars = 0
     try:
         for frame in range(frame_count):
@@ -512,6 +555,15 @@ def _extract_image_pages(data: bytes) -> tuple[list[_PageText], list[dict[str, A
                 raise ExtractionError("Image exceeds the safe decompression limit.") from exc
             except Exception as exc:
                 raise ExtractionError(f"Image page {frame + 1} could not be decoded.") from exc
+
+            # Validate and safely decode the image before loading the optional
+            # OCR runtime. A rejected or unreadable upload should fail fast and
+            # must not pay the cold model-initialization cost.
+            if not engine_checked:
+                engine, issue = _create_ocr_engine()
+                engine_checked = True
+                if issue:
+                    result_warnings.append(issue)
 
             text = ""
             method = "unreadable"
@@ -630,6 +682,14 @@ def _extract_fields(
     found: dict[str, list[dict[str, Any]]] = {}
     result_warnings: list[str] = []
     for index, line in enumerate(lines):
+        if document_type == "objection_notice":
+            # Keep only a printed code from an objection notice; unrelated
+            # names and identifiers in the letter are intentionally ignored.
+            for match in re.finditer(r"\bOBJ\s*[-:#]?\s*(\d{2})\b", line.text, re.IGNORECASE):
+                found.setdefault("objection_code", []).append(
+                    _field_candidate("objection_code", f"OBJ{match.group(1)}", line, "Objection code")
+                )
+            continue
         for field, pattern in _FIELD_LABEL_PATTERNS.items():
             match = _match_label_prefix(line.text, pattern)
             if not match and line.method == "ocr":
@@ -849,6 +909,10 @@ def _field_candidate(field: str, raw: str, line: _TextLine, source_label: str) -
         digits = re.sub(r"\D", "", raw)
         value = digits if len(digits) == 6 else None
         ambiguous = value is None
+    elif field == "objection_code":
+        match = re.fullmatch(r"\s*OBJ\s*[-:#]?\s*(\d{2})\s*", raw, re.IGNORECASE)
+        value = f"OBJ{match.group(1)}" if match else None
+        ambiguous = value is None
     elif field in {
         "applicant_name",
         "given_name",
@@ -864,12 +928,10 @@ def _field_candidate(field: str, raw: str, line: _TextLine, source_label: str) -
         elif (
             field == "applicant_name"
             and line.method == "ocr"
-            and not re.search(r"\s", raw)
-            and re.search(r"[^\W\d_]", raw, re.UNICODE)
             and re.search(r"\d", raw)
         ):
-            # Do not manufacture token boundaries or promote a compact OCR
-            # identifier-like string into the applicant profile.
+            # OCR can confuse O/0 and I/1 inside names. Do not silently turn an
+            # identifier-like or mixed alphanumeric reading into a profile value.
             value = None
             ambiguous = True
             candidates = [raw]
@@ -911,14 +973,18 @@ def _field_candidate(field: str, raw: str, line: _TextLine, source_label: str) -
         field == "applicant_name"
         and ambiguous
         and line.method == "ocr"
-        and not re.search(r"\s", raw)
-        and re.search(r"[^\W\d_]", raw, re.UNICODE)
         and re.search(r"\d", raw)
     ):
-        candidate["validation_note"] = (
-            f"Ambiguous OCR applicant-name reading {raw!r} is one unspaced alphanumeric token. "
-            "Verify its exact text against the source; no name spacing was inferred."
-        )
+        if not re.search(r"\s", raw) and re.search(r"[^\W\d_]", raw, re.UNICODE):
+            candidate["validation_note"] = (
+                f"Ambiguous OCR applicant-name reading {raw!r} is one unspaced alphanumeric token. "
+                "Verify its exact text against the source; no name spacing was inferred."
+            )
+        else:
+            candidate["validation_note"] = (
+                f"Ambiguous OCR applicant-name reading {raw!r} contains digits. "
+                "Verify every character against the source; no OCR correction was inferred."
+            )
     return candidate
 
 
@@ -980,10 +1046,32 @@ def _plausible_name(value: str) -> bool:
     return True
 
 
+def _looks_like_public_reference_material(text: str) -> bool:
+    """Keep official guidance and rule notices from becoming applicant evidence."""
+    sample = " ".join(text.casefold().split())
+    if re.search(
+        r"\binstructions\s+for\s+filling\s+of\s+passport\s+application\s+form\b",
+        sample,
+    ):
+        return True
+    if re.search(r"\bcitizen[’']?s?\s+charter\b", sample):
+        return True
+    gazette_rule = re.search(r"\bg\W*s\W*r\W*\d+\s*\(\s*[a-z]\s*\)", sample)
+    return bool(
+        gazette_rule
+        and "extraordinary" in sample
+        and re.search(r"\bregd\.?\s*no\.?\s*d\.?\s*l\.?", sample)
+    )
+
+
 def _infer_document_type(text: str) -> str:
     sample = text.casefold()
+    if re.search(r"\b(?:passport\s+)?objection\s+(?:notice|letter|memo)\b|\b(?:notice|letter|memo)\s+of\s+objection\b", sample):
+        return "objection_notice"
     if re.search(r"\b(?:appointment\s+(?:confirmation|receipt)|appointment\s+details|payment\s+receipt|passport\s+application\s+receipt)\b", sample):
         return "receipt"
+    if re.search(r"\bundertaking\s+for\s+tatk(?:aa|a)l\s+scheme\b", sample):
+        return "tatkaal_undertaking"
     if re.search(r"\b(?:passport\s+application\s+form|application\s+for\s+(?:an?\s+)?indian\s+passport|passport\s+application)\b", sample):
         return "application"
     if re.search(r"\b(?:spouse['’]s\s+passport|passport\s+of\s+(?:the\s+)?spouse)\b", sample):

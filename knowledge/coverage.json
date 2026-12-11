@@ -1,0 +1,539 @@
+{
+  "version": "2026-12-06.4",
+  "as_of_date": "2026-12-06",
+  "status": "partial_verified_common_domestic_slice",
+  "summary": "Core DOB, present-address, adult fresh requirements, a detailed adult Normal reissue booklet matrix, source-backed applicant/relative name-change guidance, name-format and parent-name-difference chat explanations, minor photo-ID and attendance distinctions, non-name Reissue Table 2 E.7–E.15 reference cards, selected minor declarations including the narrow Indian-parent adoption branch, appointment/police-verification guidance, Non-ECR, Tatkaal source text, identified amendments, selected objection/appeal procedures, and the Passport Seva Citizen Charter's conditional service timelines and grievance routes are verified from official sources. This is a prioritized domestic ordinary-passport slice, not exhaustive nationwide coverage.",
+  "source_counts": {
+    "registered": 23,
+    "registered_verified": 23,
+    "primary_pdf_sources_archived": [
+      "GOV-02",
+      "GOV-05",
+      "GOV-08",
+      "GOV-16",
+      "GOV-17",
+      "GOV-19",
+      "GOV-20",
+      "GOV-28"
+    ],
+    "primary_gazette_GOV-18_local_archive": "not archived; direct HTTPS timed out after 21.2 seconds and local Crawl4AI returned null raw_markdown (2026-12-05); the archived official Passport Manual GOV-20 reproduces the amendment in Appendix 9 but does not replace the missing Gazette bytes"
+  },
+  "source_ids": [
+    "GOV-02",
+    "GOV-03",
+    "GOV-04",
+    "GOV-05",
+    "GOV-06",
+    "GOV-07",
+    "GOV-08",
+    "GOV-09",
+    "GOV-10",
+    "GOV-11",
+    "GOV-16",
+    "GOV-17",
+    "GOV-18",
+    "GOV-19",
+    "GOV-20",
+    "GOV-21",
+    "GOV-22",
+    "GOV-23",
+    "GOV-24",
+    "GOV-25",
+    "GOV-26",
+    "GOV-27",
+    "GOV-28"
+  ],
+  "retrieval_methods": {
+    "official_html_and_pdf": "Official HTML/PDF reviewed through Firecrawl Local and the pinned local Crawl4AI 0.9.5 runtime; selected dynamic advisor branches were separately tested as recorded, while rendered Markdown snapshots are not native HTML archives.",
+    "official_pdf_archive": "HTTPS GET from the public official sources, HTTP 200 and application/pdf; SHA-256 recorded in sources.json",
+    "interactive_advisors": "Public advisor branches were verified through pinned Crawl4AI 0.9.5 and direct browser interaction; only public form choices and Continue buttons were used, with no login or application submission"
+  },
+  "verified_rule_families": [
+    {
+      "family": "Objection notice response and escalation",
+      "status": "partial_official_code_list; code-only runtime mapping",
+      "scope": "Recognizes only the currently visible official entries OBJ02, OBJ05 and OBJ08. Unknown or unreadable codes remain unresolved. Separate show-cause, appeal-after-adverse-action, and service-grievance routes cite their own official pages.",
+      "qualifiers": [
+        "The objection page could not be captured completely; the three indexed entries are not an exhaustive code list.",
+        "OBJ05 says to give clarification for the name difference; it does not prescribe a universal Gazette, affidavit, corrected record, or evidence package.",
+        "Notice extraction retains only a printed OBJ code; the full notice text and unrelated personal fields are not retained by this feature.",
+        "A pending objection or clarification request is not by itself the adverse-action trigger described in the appeal FAQ."
+      ],
+      "source_ids": [
+        "GOV-25",
+        "GOV-26",
+        "GOV-27",
+        "GOV-28",
+        "GOV-02"
+      ]
+    },
+    {
+      "family": "DOB proof",
+      "status": "verified_current_portal_plus_primary_amendment",
+      "scope": "People born before 2023-10-01: one of seven permitted categories. People born on/after: specified birth certificate only.",
+      "qualifiers": [
+        "Portal says items 3–6 (PAN, government service/PPO, DL, EPIC) must show precise DOB.",
+        "Birth certificate issuer must be authorized under Registration of Births and Deaths Act, 1969.",
+        "The application FAQ still contains a broad 26.01.1989 birth-certificate question answered No and links to the current list; it is overbroad for births on/after 2023-10-01. Current ListDOB/G.S.R. 156(E) controls that cohort, and chat discloses the source conflict."
+      ],
+      "source_ids": [
+        "GOV-08",
+        "GOV-07",
+        "GOV-11"
+      ]
+    },
+    {
+      "family": "Present address proof",
+      "status": "verified_current_portal",
+      "scope": "Proof of present address only regardless of how long resident there; application still asks places of stay over the prior year.",
+      "qualifiers": [
+        "12 listed document categories and conditions preserved in GOV-06.",
+        "The current GOV-06 page text was re-fetched and snapshotted on 2026-12-04; present-address proof remains distinct from the form's previous-year places-of-stay history.",
+        "Minor may submit a parent’s present-address proof.",
+        "Aadhaar acceptance as POA/POI is subject to database validation.",
+        "Employer letterhead proof: only public limited companies, sealed, no computerized printouts.",
+        "Spouse passport proof needs applicant named as spouse and same present address.",
+        "Rental agreement and bank passbook rules link to separate circulars."
+      ],
+      "source_ids": [
+        "GOV-06",
+        "GOV-02"
+      ]
+    },
+    {
+      "family": "Fresh issue, Normal, adult, ordinary citizen by birth",
+      "status": "verified_baseline_with_partial_interactive_branch_coverage",
+      "scope": "Booklet table: present-address proof + DOB proof + one qualifying Non-ECR document if eligible; an out-of-turn document is conditional if post-PV applies. Live Normal/Adult/Non-ECR Yes/None-of-Above advisor branch reports the first three as mandatory and notes the result is indicative.",
+      "source_ids": [
+        "GOV-02",
+        "GOV-03",
+        "GOV-09"
+      ]
+    },
+    {
+      "family": "Fresh and Reissue applicant/relative name-change rows",
+      "status": "official_rows_annotated_and_routed; evidence_not_automatically_validated",
+      "scope": "Fresh Table 2 A.12 displays documents 1 in the new name, 2 in the old name, 3 if Non-ECR eligible with old-name evidence allowed, 13, and 55; it excludes Tatkaal. A.13 surname change/addition due to marriage displays documents 1, 2, 3 if eligible, 41 if post-PV applies, and 14 or 56. The Normal interface asks which Fresh row fits and shows source-backed document descriptions, but keeps this branch partial because the upload matcher cannot verify Gazette/newspaper validity or the minimum of two desired-name records. Fresh minor name changes remain individually referred. Reissue E.1–E.6, E.13 and E.14 are distinct; selected evidence is explained without marking the rows complete. Tatkaal name-change conflicts remain case-specific and fail-closed.",
+      "qualifiers": [
+        "The dynamic Fresh advisor's tested Change of Name result did not enumerate separate name evidence; this omission is not a waiver.",
+        "Document 13 is two local newspaper clippings or a Gazette notification of the concerned State Government. Document 55 is at least two public/school records issued in the desired/applied changed name.",
+        "The automatic document matcher does not prove the identity, issuer, name linkage, originals, or minimum-count requirement for these records. A route card is guidance, not a complete checklist or an acceptance decision.",
+        "The exact Tatkaal direction depends on the row: Fresh A.12, Reissue E.5 and E.14 explicitly exclude Tatkaal; selected other booklet rows display Tatkaal documents, while the current portal and Manual state a broad name-change exclusion. Do not promise eligibility for the conflicting rows."
+      ],
+      "source_ids": [
+        "GOV-02",
+        "GOV-03",
+        "GOV-04",
+        "GOV-05",
+        "GOV-20"
+      ]
+    },
+    {
+      "family": "Name formatting and name-part differences (chat explanation only)",
+      "status": "source_backed_explanation_only; no route or acceptance decision",
+      "scope": "The chat explains that the applicant-facing booklet asks for the full name as intended on the passport, says initials should be expanded, and asks applicants to disclose prior names when applicable. The official Manual describes limited examples of minor correction, including reordering without adding or deleting words. A separate response distinguishes a parent-name field from the applicant's name. These answers do not classify a particular mismatch or add a required-document rule.",
+      "qualifiers": [
+        "The official Manual copy has no visible publication/update date; the applicant-facing booklet remains the primary checklist for the user.",
+        "A missing or inconsistent middle-name part is not automatically treated as a name change, a harmless formatting difference, or proof that a Gazette is required.",
+        "The response asks the applicant to distinguish a desired passport-name change from a mismatch among records; unresolved cases remain for Passport Seva review."
+      ],
+      "source_ids": [
+        "GOV-02",
+        "GOV-20"
+      ]
+    },
+    {
+      "family": "Minor photo-ID and parent-attendance questions (chat explanation only)",
+      "status": "source_backed_explanation_only; no universal photo-ID rule or appointment-cause inference",
+      "scope": "The ordinary minor sources reviewed do not establish a universal two-photo-ID requirement. The archived Passport Manual's exact two-photo-ID wording is limited to a Tatkaal damaged-passport reissue when the passport photo is beyond clear recognition. The special-minor page separately describes Annexure D signatures and physical attendance; the booklet separately describes how parent-passport validity and spouse-name endorsement relate to police verification. The answer does not infer why an office requested documents in an individual appointment.",
+      "qualifiers": [
+        "The Manual copy has no visible publication/update date and remains explanatory context, not a replacement for current applicant instructions.",
+        "The damaged-passport Tatkaal exception does not establish a general Fresh-minor photo-ID requirement.",
+        "Attendance, Annexure D signatures, parent-passport originals, spouse-name endorsement, police verification, custody and guardian cases are separate branches; ask the Passport Office about the specific appointment request."
+      ],
+      "source_ids": [
+        "GOV-02",
+        "GOV-20",
+        "GOV-22"
+      ]
+    },
+    {
+      "family": "Government / PSU / statutory-body employment",
+      "status": "verified_core_options_with_reissue_matrix_conflict",
+      "scope": "Current FAQ says employees need one additional document: Identity Certificate Annexure A OR NOC Annexure G OR Prior Intimation Annexure H. A -> no PV, G -> post-PV, H -> pre-PV. Private-bank employees do not need this government employee certificate. Fresh booklet table agrees with A/G/H as alternatives.",
+      "qualifiers": [
+        "Non-ECR proof categories are a separate question; GOV-09’s government-servant row is limited to gazetted servants and their specified dependents.",
+        "Dependent-family and retired-official categories have separate documents.",
+        "Older booklet reissue row lists G and H together; current FAQ says A OR G OR H. Preserve as unresolved source-version conflict."
+      ],
+      "source_ids": [
+        "GOV-02",
+        "GOV-09",
+        "GOV-10",
+        "GOV-11"
+      ]
+    },
+    {
+      "family": "Expiry reissue, adult, Normal, no other change",
+      "status": "verified_in_current_FAQ_and_official_booklet",
+      "scope": "Expiry window stated as up to 10 years before expiry and within 3 years after expiry. Booklet row B.1: old passport document 5; present-address document 1 only if address differs. Old passport original plus self-attested first/last two pages, ECR/Non-ECR, observation page, and short-validity extension page if applicable.",
+      "qualifiers": [
+        "After expiry >3 years, booklet row B.2 adds document 41 if post-PV is required; the simple B.1 checklist does not cover this case."
+      ],
+      "source_ids": [
+        "GOV-02",
+        "GOV-04",
+        "GOV-06",
+        "GOV-11"
+      ]
+    },
+    {
+      "family": "Adult Normal reissue categories in booklet Table 2",
+      "status": "verified_official_booklet_matrix; selected runtime edges integrated; final interactive branches not tested",
+      "scope": "Booklet p.11 rows B.1–B.6: B.1 expiry within 10 years before/3 years after = doc 5; B.2 >3 years after expiry = doc 5 + doc 41 if post-PV applies; B.3 short-validity renewal = docs 5 and 26; B.4 serving government/PSU/statutory employee = docs 5, 50, 51; B.5 retired government official = docs 5 and 10; B.6 higher studies abroad within 10 years from expiry = docs 5 and 27. Rows C and D are implemented as partial fail-closed edges for adult domestic Normal cases. In all listed rows, add doc 1 only if present address differs from old passport, except row D which lists doc 1 without that condition.",
+      "qualifiers": [
+        "Doc 5 is the original old passport with self-attested photocopies of first two and last two pages, ECR/Non-ECR page, observation page if any, and validity-extension page if applicable for short-validity passports.",
+        "Doc 26 is evidence that the cause for the short-validity passport has ended; doc 27 is evidence of study abroad such as admission, visa application, or bank-loan paper.",
+        "Doc 41 is cross-referenced only in B.2 when post-police verification is required; the booklet defines doc 41 as out-of-turn supporting documents. Keep this cross-reference conditional and avoid implying it is a universal expiry-reissue document.",
+        "B.4's two documents (50=NOC/Annexure G and 51=Prior Intimation/Annexure H) conflict with current FAQ GOV-11, which says A OR G OR H. Preserve the conflict instead of requiring both as a universal rule."
+      ],
+      "source_ids": [
+        "GOV-02",
+        "GOV-11"
+      ]
+    },
+    {
+      "family": "Damaged, lost, stolen and minor passport scenarios in booklet Table 2",
+      "status": "verified_official_booklet_matrix; selected runtime edges integrated with unresolved cases fail-closed",
+      "scope": "Booklet p.11 row C (damaged, passport number readable, name legible and photo intact): doc 1 if address differs, plus docs 2, 5 and 49. Row D (lost/damaged beyond recognition/stolen): docs 1, 2, 28, 49, and 29 if available; other documents depend on the applicant's corresponding fresh-passport case; Tatkaal is unavailable. Runtime edges cover domestic Normal adult lost/stolen and damage rows, asking for explicit damage facts and the prior-copy condition while preserving partial scope. The common ordinary fresh-minor branch supports the ordinary birth-citizen case and consent rows; special family/custody cases do not infer Annexure C or D. The minor fresh-application rows in Table 2 pp.9–10 conditionally list doc 46 (Annexure C) or doc 47 (Annexure D) based on the parent-consent scenario.",
+      "qualifiers": [
+        "Annexure C is the declaration used when one parent has not given consent and requires the applying parent/guardian to state the reason and affirm care/custody; it is not a generic two-parent consent form.",
+        "Annexure D is the general parent(s)/guardian declaration of the minor's particulars, citizenship, responsibility for expenses, truth of the application information and passport-holding status; Table 2 associates doc 47 with both parents' signatures in the relevant rows.",
+        "The booklet's minor rows include many fact-specific categories; do not treat C/D as universally required or interchangeable.",
+        "For damaged adult reissues, row C is shown only when all three recognizability conditions are confirmed; row D requires an explicit beyond-recognition classification because the booklet does not define a more precise threshold. Unknown or conflicting damage facts produce no damage documents.",
+        "For divorced-parent minor cases, custody details are not resolved by this runtime edge; only the baseline DOB row is shown while the report points to the official advisor."
+      ],
+      "source_ids": [
+        "GOV-02"
+      ]
+    },
+    {
+      "family": "Reissue applicant-name, parent-name, and spouse-name changes",
+      "status": "verified_official_booklet_rows; selected row guidance integrated; evidence not automatically validated",
+      "scope": "Booklet p.12 separates E.4 applicant's phonetic minor spelling change (doc 5 only) from E.5 major applicant name change (docs 5, 13, 55; Tatkaal unavailable) and E.14 change of father/mother name (doc 5 plus doc 6 of the changed-name parent if available, or doc 39; doc 40 if that parent is deceased; Tatkaal unavailable). E.1 is specifically a woman changing her name/surname due to marriage: doc 5 plus doc 14 or doc 56. Divorce/separation name change or spouse deletion uses doc 5 and doc 57 if divorced.",
+      "qualifiers": [
+        "E.4 is limited to a spelling discrepancy that phonetically does not result in a total change in name; it is not a generic legal-name-change pathway.",
+        "Doc 13 is two local newspaper clippings or the relevant State Government Gazette notification; doc 55 is at least two public/school records in the desired/applied name. Both are shown for major applicant-name change.",
+        "Parent-name change concerns documentary evidence that the parent changed name (docs 39/40) and is distinct from a change to the applicant's own name.",
+        "Doc 14 is an attested marriage certificate; doc 56 is the joint photo declaration signed by both spouses. Doc 57 is a divorce order/decree and is conditional on divorce."
+      ],
+      "source_ids": [
+        "GOV-02"
+      ]
+    },
+    {
+      "family": "Tatkaal document counts and eligibility",
+      "status": "statutory_18_plus_count_with_exact_age_18_operational_warning; current exclusion list rechecked",
+      "scope": "Portal and undertaking: applicants over age 18 submit any three from 13, plus address/DOB/Non-ECR proofs as applicable; below age 18 submit any two from items 1–6. G.S.R. 933(E) and official Manual say the adult category is 18 years and above, so runtime uses age 18 as adult and adds a source-linked, non-blocking operational-wording advisory for exactly-18 applicants without hiding the adult document group. A 5 December 2026 pinned local Crawl4AI render transcribed the current exclusion list. Runtime screens each listed category with exact facts or grouped self-reported answers; a positive, unsure or missing relevant screen never produces the additional-document count. A clear screen is not an eligibility determination. The 4 December capture said the list was indicative and may change; the 5 December rendered page omitted that sentence, so preserve the capture difference.",
+      "qualifiers": [
+        "At least one selected Tatkaal supporting document must match the application address; other selected docs need not all match it.",
+        "The 4 December 2026 rendered capture said the ineligible list was indicative and may change. The 5 December rendered capture omitted that sentence; keep the source-capture difference visible and recheck live wording.",
+        "The original portal/undertaking wording still leaves the exactly-18 case unstated; keep that source discrepancy visible.",
+        "Grouped screens collect only yes/no/unsure; they do not verify sensitive legal, police, travel, origin, citizenship or family facts. Any positive or unsure result requires official confirmation."
+      ],
+      "source_ids": [
+        "GOV-05",
+        "GOV-18",
+        "GOV-19",
+        "GOV-20",
+        "GOV-28"
+      ]
+    },
+    {
+      "family": "Non-ECR evidence",
+      "status": "verified_selected_adult_fresh_evidence_routes",
+      "scope": "Current Passport Seva table lists education, government service, age, tax, vocational/professional qualification, overseas stay, seafarer and permanent immigration visa categories, with separate spouse/dependent conditions. Adult Fresh Normal/Tatkaal runtime includes education, the strict above-50 (age 51+) route, and limited applicant-only manual-review comparisons for qualifying diplomas, nursing qualifications, professional degree holders, and Permanent Immigration Visa holders; applicants claiming more than three aggregate years abroad; and seamen holding a CDC. The overseas-stay group requires both the specified passport pages and written travel-date/port/page statement; the CDC group does not cover sea/deck cadet routes. These comparisons do not determine qualification or issuer recognition, immigration status, aggregate travel days, Non-ECR eligibility, relationship-route eligibility, or acceptance. Overseas travel evidence does not replace current-address proof. The age route lists either an authorized birth certificate or the specified school-leaving/secondary-school-leaving/recognized-Board certificate; issuer and institution recognition require human review.",
+      "qualifiers": [
+        "Do not use one broad employment flag to infer Non-ECR eligibility; match the applicant to the exact category and evidence row.",
+        "The current GOV-09 government-servant Non-ECR row says gazetted government servants, spouses and dependent children.",
+        "A self-reported age-over-50 basis at age 50 or below produces a coverage gap and no age-category evidence group. The diploma, nursing, professional-degree, Permanent Immigration Visa, overseas-stay, and CDC comparisons always require manual review and do not validate recognition, status, qualifying periods, or eligibility. Tax, Government-service, minor alternatives, spouse/dependent, overseas-stay spouse, and sea/deck-cadet routes remain incomplete or referred."
+      ],
+      "source_ids": [
+        "GOV-09",
+        "GOV-11"
+      ]
+    },
+    {
+      "family": "2026 amendments retrieved after the DOB rule",
+      "status": "verified_scoped_amendments",
+      "scope": "G.S.R. 516(E), effective 2026-07-01, substitutes Schedule IV fee table; G.S.R. 820(E), effective 2026-09-17, changes Rule 8(1) and Rule 12(1A). Neither text changes the 2025 DOB amendment.",
+      "conflicts": [
+        "G.S.R. 820(E) note incorrectly calls the 20 June 2026 amendment G.S.R. 156(E); that Gazette is G.S.R. 516(E), while G.S.R. 156(E) is the February 2025 DOB amendment.",
+        "G.S.R. 516(E) Schedule IV says minor validity is five years or until 18 for the below-18 category; later G.S.R. 820(E) Rule 12(1A) specifically states a child below 15. Do not silently harmonize."
+      ],
+      "source_ids": [
+        "GOV-08",
+        "GOV-16",
+        "GOV-17"
+      ]
+    },
+    {
+      "family": "Published objection codes and post-objection routes",
+      "status": "verified_partial_official_code_list_and_procedure",
+      "scope": "The current indexed Passport Seva objection list exposes OBJ02, OBJ05, and OBJ08 with code-specific actions; the source page is JavaScript-backed and its full content was not archived. Official FAQs distinguish a show-cause reply, a service grievance, and a formal appeal after adverse action. Unknown codes and case-specific evidence needs remain referred to the issuing office.",
+      "source_ids": [
+        "GOV-25",
+        "GOV-26",
+        "GOV-27",
+        "GOV-28"
+      ]
+    },
+    {
+      "family": "Reissue change-in-particulars rows E.7–E.15 (non-name rows)",
+      "status": "official booklet rows transcribed; source-linked reference cards; no automatic evidence validation",
+      "result": "Covers change in sex, appearance, DOB, place of birth, current address, signature and ECR deletion. Conditional document references are displayed only with their printed conditions. Explicit Tatkaal exclusions stay blocked; blank E.8–E.10 Tatkaal cells do not imply permission. These are row references, not new mandatory rules or an acceptance decision.",
+      "source_ids": [
+        "GOV-02",
+        "GOV-05",
+        "GOV-09"
+      ]
+    }
+  ],
+  "advisor_branch_coverage": [
+    {
+      "branch": "Fresh / Normal / Adult / Non-ECR Yes / None-of-the-Above",
+      "status": "tested",
+      "result": "Present-address proof, DOB proof, any one Non-ECR-category document are mandatory; advisory says indicative and final decision is APO/RPO.",
+      "source_ids": [
+        "GOV-03",
+        "GOV-09"
+      ]
+    },
+    {
+      "branch": "Fresh / Normal / Adult / Non-ECR Yes / Government-PSU-statutory-body employee",
+      "status": "tested_selected_dynamic_branch",
+      "result": "Selected results showed present-address proof and DOB proof plus Annexure G for post-police verification, Annexure H for pre-police verification, or original Annexure A Identity Certificate for no-police verification. No separate Non-ECR document row appeared, but this does not classify every government employee as Non-ECR or determine the verification mode. The Fresh employee row agrees with GOV-02 A.6 and FAQ GOV-11.",
+      "source_ids": [
+        "GOV-02",
+        "GOV-03",
+        "GOV-11"
+      ]
+    },
+    {
+      "branch": "Fresh / Normal / Adult / Non-ECR Yes / Change of Name",
+      "status": "tested_advisor_output_does_not_enumerate_name_change_evidence",
+      "result": "The result showed mandatory present-address proof, DOB proof and one Non-ECR-category document. No separate name-change evidence row appeared. The advisor separately notes that a full name change after marriage follows the standard name-change procedure. This is not evidence that Gazette, identity or bridging evidence is unnecessary; use the booklet's name-change rows and refer unclear cases to Passport Seva.",
+      "source_ids": [
+        "GOV-02",
+        "GOV-03",
+        "GOV-09"
+      ]
+    },
+    {
+      "branch": "Fresh / Normal / Adult / Non-ECR No / Change of Name",
+      "status": "tested_advisor_output_does_not_enumerate_name_change_evidence",
+      "result": "The result showed mandatory present-address proof and DOB proof. No separate name-change evidence row appeared. The advisor separately notes that a full name change after marriage follows the standard name-change procedure. Do not treat the compact result as a waiver; use the booklet's name-change rows and refer unclear cases to Passport Seva.",
+      "source_ids": [
+        "GOV-02",
+        "GOV-03"
+      ]
+    },
+    {
+      "branch": "Fresh / Normal / Minor / Parents Divorced",
+      "status": "tested_selected_dynamic_branch",
+      "result": "The result showed mandatory proof of present address, DOB, Annexure D, and a certified copy of the court order for custody in favor of the applying parent. The result is indicative; it is not a general rule for other custody situations.",
+      "source_ids": [
+        "GOV-02",
+        "GOV-03"
+      ]
+    },
+    {
+      "branch": "Fresh / Normal / Minor / Parents Separated but not Legally Divorced",
+      "status": "tested_selected_dynamic_branch",
+      "result": "The result showed mandatory proof of present address, DOB and Annexure C. Do not transfer the divorced-parent court-order row to this distinct branch.",
+      "source_ids": [
+        "GOV-02",
+        "GOV-03"
+      ]
+    },
+    {
+      "branch": "Fresh / Normal / Minor / One Parent Applies and Other Does Not Give Consent",
+      "status": "tested_selected_dynamic_branch",
+      "result": "The result showed mandatory proof of present address, DOB and Annexure C. Annexure D signatures alone do not establish that this non-consent branch is satisfied.",
+      "source_ids": [
+        "GOV-02",
+        "GOV-03"
+      ]
+    },
+    {
+      "branch": "Fresh / Normal / Minor / Guardian Applies Where Parent(s) Do Not Give Consent",
+      "status": "tested_selected_dynamic_branch",
+      "result": "The result showed mandatory proof of present address, DOB and Annexure C. The separate Legal Guardian branch has additional court-order evidence; do not infer a guardianship route from missing consent alone.",
+      "source_ids": [
+        "GOV-02",
+        "GOV-03"
+      ]
+    },
+    {
+      "branch": "Fresh / Normal / Minor / Legal Guardian",
+      "status": "tested_selected_dynamic_branch",
+      "result": "The result showed mandatory proof of present address, DOB, Annexure D and a court decree/order in respect of the legal guardian.",
+      "source_ids": [
+        "GOV-02",
+        "GOV-03"
+      ]
+    },
+    {
+      "branch": "Fresh / Normal / Minor / Adopted by Indian Parents",
+      "status": "tested_selected_dynamic_branch_runtime_partial",
+      "result": "The selected result showed present-address proof, DOB proof and Annexure D, plus either a valid adoption deed with the child's photo duly attested by the Court or a plain-paper declaration confirming adoption. GOV-02 B.6 lists adopter-parent address proof, document 20 or 54, document 24 if any with spouse name endorsed, and Annexure C or D according to consent. Runtime supports only the selected Normal Fresh minor route adopted by Indian parents when both parents consent. It keeps document 24 conditional, asks which adoption route applies, and fails closed for other consent configurations. The GOV-22 attendance instruction is surfaced separately from Annexure D signatures; it does not explain why a particular PSK requests attendance at a specific appointment. The parent-passport advisor note is optional advice if parents possess passports, not an unconditional mandatory row. The foreign-parent route remains unresolved below.",
+      "source_ids": [
+        "GOV-02",
+        "GOV-03",
+        "GOV-22"
+      ]
+    },
+    {
+      "branch": "Fresh / Normal / Minor / Adopted by Foreign Parents",
+      "status": "tested_selected_dynamic_branch_source_conflict",
+      "result": "The selected dynamic result showed present-address proof, DOB proof, court decree/order concerning the legal guardian (document 30), CARA NOC (document 21), and a copy of the guarantee executed before the Court concerned (document 22). GOV-02 B.7 instead lists documents 1, 2, 20, 21, 22 and 24. The advisor omits 20 and 24 and shows 30. Neither omission is a waiver; preserve the conflict and ask the jurisdictional Passport Office which route and documents apply.",
+      "source_ids": [
+        "GOV-02",
+        "GOV-03"
+      ]
+    },
+    {
+      "branch": "Fresh / Normal / Minor age 15–17 / seeking 10-year validity / Non-ECR Yes",
+      "status": "tested_selected_dynamic_branch",
+      "result": "After selecting Non-ECR Yes, the result showed mandatory present-address proof, DOB proof and one Non-ECR-category document. The note says this 10-year route is for a Non-ECR applicant; do not generalize this result to ordinary minor validity or unresolved statutory validity questions.",
+      "source_ids": [
+        "GOV-02",
+        "GOV-03",
+        "GOV-09",
+        "GOV-16",
+        "GOV-17"
+      ]
+    },
+    {
+      "branch": "Reissue advisor root",
+      "status": "root fields and selected Normal/Adult final branches tested; other combinations remain untested",
+      "result": "Root fields are Normal/Tatkaal, Adult/Minor, Government/PSU/Statutory Body/Retired Government Official/Others, address different yes/no, Non-ECR yes/no. For Normal / Adult / Others / same address / Non-ECR yes, all eight offered case choices were tested; selected expiry branches for serving and retired government officials were also tested.",
+      "source_ids": [
+        "GOV-04",
+        "GOV-11",
+        "GOV-24"
+      ]
+    },
+    {
+      "branch": "Reissue / Normal / Adult / Others / same address / Non-ECR yes / Validity Due to Expire",
+      "status": "tested; source conflict with booklet B.1",
+      "result": "The live advisor marks old passport, present-address proof, and one Non-ECR-category document mandatory. The booklet row B.1 conditions present-address proof on the current address differing from the passport. The advisor says its output is indicative and APO/RPO decisions are final.",
+      "source_ids": [
+        "GOV-02",
+        "GOV-24"
+      ]
+    },
+    {
+      "branch": "Reissue / Normal / Adult / serving Government-PSU-Statutory Body / same address / Non-ECR yes / Validity Due to Expire",
+      "status": "tested; incomplete compared with other official sources",
+      "result": "The live table marks old passport, either Annexure G or Annexure H, and one Non-ECR-category document mandatory. It shows no Annexure A or present-address row in this selected result. Do not treat an omitted row as a universal waiver.",
+      "source_ids": [
+        "GOV-02",
+        "GOV-11",
+        "GOV-24"
+      ]
+    },
+    {
+      "branch": "Reissue / Normal / Adult / Retired Government Official / same address / Non-ECR yes / Validity Due to Expire",
+      "status": "tested",
+      "result": "The live table marks old passport and one Non-ECR-category document mandatory; Pension Payment Order is optional.",
+      "source_ids": [
+        "GOV-02",
+        "GOV-24"
+      ]
+    }
+  ],
+  "unresolved_conflicts": [
+    {
+      "topic": "Tatkaal age 18 wording",
+      "detail": "G.S.R. 933(E) and the archived official Manual say age 18 and above; current portal and undertaking say over 18 versus below 18. Runtime follows the statute's three-document count at exactly 18 and adds a source-linked, non-blocking coverage advisory without hiding the document group when route screens are clear. The exact age-18 operational treatment remains unstated on the current portal/undertaking.",
+      "source_ids": [
+        "GOV-05",
+        "GOV-18",
+        "GOV-19",
+        "GOV-20"
+      ]
+    },
+    {
+      "topic": "Government employee reissue documents",
+      "detail": "Older booklet Table 2 p.11 row B.4 lists documents 50 and 51 together; current Passport Seva FAQ says one of A, G or H; the tested serving-official advisor branch returned G or H and omitted A. Preserve the differences between sources and branch outputs; do not claim that documents 50 and 51 are both required or that every branch offers all A/G/H alternatives.",
+      "source_ids": [
+        "GOV-02",
+        "GOV-11",
+        "GOV-24"
+      ]
+    },
+    {
+      "topic": "Documents for a minor adopted by foreign parents",
+      "detail": "The selected 2026-12-05 Fresh Advisor result shows present-address proof, DOB proof, document 30 (court decree/order concerning the legal guardian), document 21 (CARA NOC), and document 22 (court-executed guarantee copy). GOV-02 Table 2 row B.7 instead lists documents 1, 2, 20, 21, 22 and 24. The selected advisor output omits 20 and 24 and shows 30. Do not treat omissions as waivers or merge the sets; ask the jurisdictional Passport Office to clarify the applicable route and evidence.",
+      "source_ids": [
+        "GOV-02",
+        "GOV-03"
+      ]
+    },
+    {
+      "topic": "Present-address proof for reissue due to expire with unchanged address",
+      "detail": "The tested live Normal / Adult / Others / Non-ECR yes advisor branch marks present-address proof mandatory even with the same address, while booklet Table 2 row B.1 says to provide it if the address differs. Do not silently promote or waive the document; show the discrepancy and refer the applicant to the jurisdictional Passport Office.",
+      "source_ids": [
+        "GOV-02",
+        "GOV-24"
+      ]
+    },
+    {
+      "topic": "Minor passport validity",
+      "detail": "G.S.R. 516(E) Schedule IV note covers all applicants below 18; G.S.R. 820(E) Rule 12(1A) addresses a child below 15. Exact interplay is not resolved in this slice.",
+      "source_ids": [
+        "GOV-16",
+        "GOV-17"
+      ]
+    },
+    {
+      "topic": "Tatkaal eligibility for specific applicant name changes",
+      "detail": "The live Passport Seva Tatkaal portal, rechecked 2026-12-05, broadly lists 'Any change in name' as ineligible. The official V3 booklet's Table 2 separately shows certain marriage-related change-of-name rows (Fresh A.13 and Reissue E.1/E.2/E.3) and minor phonetic spelling correction E.4 with Tatkaal document columns, while fresh A.12, major reissue E.5, and parent-name change E.14 are excluded. The official Manual also lists change in name among excluded categories. Do not harmonize these descriptions or promise eligibility for a specific name-change category. A 4 December capture said the exclusion list was indicative and may change; the 5 December rendered capture omitted that sentence. This capture difference does not resolve eligibility. Confirm the exact requested change with the Passport Office.",
+      "source_ids": [
+        "GOV-02",
+        "GOV-05",
+        "GOV-20"
+      ]
+    },
+    {
+      "topic": "DOB cutoff in Passport Seva application FAQ",
+      "detail": "The current GOV-11 application FAQ asks whether a birth certificate is mandatory for applicants born on/after 26.01.1989 and answers No, with a link to the DOB list. Read broadly, that wording conflicts with the later G.S.R. 156(E) and current GOV-07 list, which require the specified birth certificate for births on/after 01.10.2023. The FAQ is overbroad for that post-cutoff cohort. Runtime follows the amended cutoff and the chat names the FAQ discrepancy; it does not change the checklist rule.",
+      "source_ids": [
+        "GOV-07",
+        "GOV-08",
+        "GOV-11"
+      ]
+    }
+  ],
+  "known_gaps": [
+    "GOV-18 India Code Gazette remains unarchived: direct HTTPS timed out after 21.2 seconds and local Crawl4AI returned null raw_markdown on 2026-12-05. The archived official Passport Manual GOV-20 reproduces G.S.R. 933(E) in Appendix 9, but does not replace the missing original Gazette bytes.",
+    "Most official HTML pages remain dynamic. Dated rendered Markdown snapshots cover GOV-03/04/05/06/07/09/10/11/21/22/23/24/25/26/27; these are not native HTML archives. GOV-09 was refreshed from the live page on 2026-12-06 (HTTP 200); its rendered spouse-of-Gazetted-servant clause is truncated and remains unresolved. Advisor-root snapshots do not include result branches; branch coverage is selective and must be rechecked before release.",
+    "Fresh advisor special-case branches remain incomplete. Selected minor divorce/separation/non-consent/guardian/adoption and 15–17 ten-year-validity branches, plus adult Change of Name with Non-ECR Yes/No, were tested on 2026-12-03. On 2026-12-05 selected Fresh adult government-employee police-verification branches and distinct Indian-parent and foreign-parent adoption branches were tested and manually transcribed. The adult Change of Name result did not enumerate name evidence; this omission is not a waiver. Foreign-parent adoption remains in conflict with GOV-02 B.7. Other special categories, minor Non-ECR alternatives and conflicting/edge profiles remain untested. The GOV-09 Non-ECR table is broader than runtime: tax, Government-service, spouse/dependent, minor alternatives, overseas-stay spouse, sea/deck-cadet routes, and other relationship branches remain incomplete. The runtime offers adult Fresh applicant-only manual-review comparisons for the directly listed diploma, nursing, professional-degree, and Permanent Immigration Visa evidence; the individual overseas-stay route requires both specified passport pages and a written travel statement, and the seaman route requires a CDC. These comparisons do not verify qualifying duration/status, institutional recognition, immigration status, aggregate travel days, eligibility, relationships, or acceptance. Travel-history evidence does not replace current-address proof. Complex and dependent routes remain unimplemented.",
+    "Tatkaal name-change source conflict remains unresolved: the current portal says 'Any change in name' is ineligible, while the older V3 booklet lists selected marital and minor phonetic name-change branches under Tatkaal and excludes other specific branches. No category-specific Tatkaal name-change eligibility guarantee is encoded.",
+    "Tatkaal category screens are based on applicant self-report and dated live-portal captures from 2026-12-04 and 2026-12-05; the captures differ on whether the exclusion list is described as indicative. They cannot establish sensitive legal, police, travel, origin, citizenship, family or passport facts; a negative answer is not proof of Tatkaal eligibility, and unpublished/current regional checks remain outside the engine.",
+    "Reissue advisor testing is selective: the Normal/Adult/Others/same-address/Non-ECR-yes branch covered eight case choices, and due-to-expire branches were checked for serving and retired government officials. Tatkaal, minor, address-changed, Non-ECR-no, other employment and regional combinations remain untested; the ordinary booklet matrix and regional RPO additions are not exhaustive.",
+    "Minor consent, separated/divorced parents, guardianship/adoption, and validity scenarios have selected dynamic advisor observations and booklet rows, but branches and combinations are not comprehensively enumerated. Runtime supports the selected Indian-parent adoption route only when both adoptive parents consent, and keeps the booklet's document 24 conditional on the stated spouse-name endorsement. Adoption validity, authenticity and citizenship are not assessed. The one-parent adoption route is referred without assuming Annexure C is sufficient. The selected foreign-parent result conflicts with GOV-02 B.7; runtime shows the exact conflict and no foreign-adoption checklist. Do not infer waivers or generalize beyond the tested routes.",
+    "Name-change evidence is shown from specific booklet rows but is not validated automatically; Fresh minor and complex name-linkage cases remain referred. The chat now explains the applicant-name versus parent-name distinction and limited manual examples without deciding a mismatch. Parent/spouse-name, DOB correction, regional RPO requirements, and all regional advisories are not comprehensively covered. The tested fresh adult Change of Name result showed only baseline rows (plus Non-ECR proof when selected) and gave no explicit name-change evidence row; interpret that omission as no waiver.",
+    "This is not an exhaustive search of all post-2025 amendments or a nationwide crawl; only the identified later Gazette amendments were checked.",
+    "The current product rule slice covers domestic ordinary passport preparation only. Police Clearance Certificates, surrender certificates, LoC permits, diplomatic/official passports, overseas/consular applications, and citizenship renunciation require separate workflows and verified rules and are not supported by this engine.",
+    "A universal requirement for two official photo IDs for an ordinary minor passport appointment was not found in the official pages reviewed. Treat a local request as case-specific and ask which document purpose and source it refers to; do not present it as a nationwide rule.",
+    "GOV-22 and GOV-23 were re-fetched with Firecrawl Local's local-browser engine on 2026-12-04 (HTTP 200, zero credits) and their full rendered Markdown is archived in research/source_snapshots with page SHA-256 checks. These are dated snapshots of dynamic pages; recheck current wording before release.",
+    "GOV-03 fresh family and adult-name-change branches were interacted with on 2026-12-03; selected government-employee and adoption branches were rechecked on 2026-12-05. The dated manual branch transcriptions are hashed in sources.json; they are not full captures of the interactive page. The 2026-12-05 branch outputs were not archived as screenshots or native HTML. Recheck the live advisor before release.",
+    "GOV-24 was tested interactively on 2026-12-03 at about 09:25 IST. A 2026-12-05 root-page snapshot is archived, but dynamic branch results were transcribed rather than snapshotted; selected branches were not re-run during that capture. Recheck at release.",
+    "Objection handling is partial: the full rendered GOV-25 page snapshot captured on 2026-12-05 exposes OBJ02, OBJ05 and OBJ08 only. This dated page is not an exhaustive nationwide or regional objection-code list. Do not infer a Gazette, affidavit, or a universal evidence set from OBJ05; ask the issuing office what clarification resolves the specific name discrepancy.",
+    "GOV-26 and GOV-27 full rendered FAQ snapshots were captured on 2026-12-05 and hashed, but the pages remain dynamic and the Markdown captures are not native HTML archives. Recheck current appeal fees, submission instructions, and the applicable authority in the live portal and on the applicant's notice.",
+    "Reissue E.7–E.15 cards are row-level references based on the official booklet; selected dynamic advisor branches for these cases were not tested, multiple simultaneous changes remain referred, and a blank Tatkaal cell is not interpreted as permission. The cards do not validate sensitive evidence or predict acceptance."
+  ],
+  "limitations": "Rules and operational guidance are separated in sources.json. Every uncovered condition should remain unknown or route to the official advisor; do not turn this partial coverage into a universal checklist."
+}

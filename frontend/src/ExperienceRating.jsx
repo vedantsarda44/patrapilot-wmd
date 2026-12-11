@@ -1,29 +1,42 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './experience-rating.css';
 
 export function ExperienceRating({ caseData, state }) {
   const savedRating = caseData?.experience_rating ?? null;
   const [selectedRating, setSelectedRating] = useState(savedRating);
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState(savedRating === null ? '' : 'Saved');
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
 
   useEffect(() => {
     setSelectedRating(savedRating);
-    setStatus('');
+    setStatus(savedRating === null ? '' : 'Saved');
+    savingRef.current = false;
+    setSaving(false);
   }, [caseData?.id, savedRating]);
 
   if (!caseData || caseData.messages?.at(-1)?.role !== 'assistant') return null;
 
-  async function save(event) {
-    event.preventDefault();
-    if (selectedRating === null || selectedRating === savedRating || state.busy) return;
-    const result = await state.rateExperience(selectedRating);
-    if (result?.experience_rating === selectedRating) setStatus('Your rating is saved.');
+  async function choose(rating) {
+    if (savingRef.current || state.busy || rating === savedRating) return;
+    savingRef.current = true;
+    setSaving(true);
+    setSelectedRating(rating);
+    setStatus('Saving…');
+    try {
+      const result = await state.rateExperience(rating);
+      if (result?.experience_rating === rating) setStatus('Saved');
+      else setStatus('');
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
   }
 
-  return <form className="experience-rating" onSubmit={save} aria-label="Rate your experience">
-    <fieldset disabled={!!state.busy}>
-      <legend>How was your experience with this reply?</legend>
-      <p className="experience-rating-hint">Optional. You can change your rating later.</p>
+  return <section className="experience-rating" aria-label="Optional experience rating">
+    <fieldset disabled={saving || !!state.busy}>
+      <legend className="experience-rating-visually-hidden">Optional: rate your PatraPilot experience from one to five stars</legend>
+      <span className="experience-rating-prompt" aria-hidden="true">Your experience</span>
       <div className="experience-rating-options">
         {[1, 2, 3, 4, 5].map((rating) => (
           <label className="experience-rating-option" key={rating}>
@@ -32,10 +45,7 @@ export function ExperienceRating({ caseData, state }) {
               name={`experience-rating-${caseData.id}`}
               value={rating}
               checked={selectedRating === rating}
-              onChange={() => {
-                setSelectedRating(rating);
-                setStatus('');
-              }}
+              onChange={() => choose(rating)}
             />
             <span className={`experience-rating-star${selectedRating !== null && rating <= selectedRating ? ' is-filled' : ''}`} aria-hidden="true">
               {selectedRating !== null && rating <= selectedRating ? '★' : '☆'}
@@ -44,13 +54,7 @@ export function ExperienceRating({ caseData, state }) {
           </label>
         ))}
       </div>
-      {savedRating !== null && <p className="experience-rating-hint">Saved rating: {savedRating} out of 5 stars.</p>}
-      <div className="experience-rating-actions">
-        <button className="action secondary" type="submit" disabled={selectedRating === null || selectedRating === savedRating || !!state.busy}>
-          {savedRating === null ? 'Save rating' : 'Update rating'}
-        </button>
-        <span className="experience-rating-status" role="status" aria-live="polite">{status}</span>
-      </div>
+      <span className="experience-rating-status" role="status" aria-live="polite">{status}</span>
     </fieldset>
-  </form>;
+  </section>;
 }

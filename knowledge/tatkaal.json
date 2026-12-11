@@ -1,6 +1,12 @@
 {
   "source_ids": ["GOV-05", "GOV-18", "GOV-19"],
-  "qualification_note": "The Gazette specifies three documents at age 18 or above and two below age 18. The Passport Seva list limits the minor options to entries 1–6 and lists the previous passport for reissue only. The undertaking asks for at least one selected document to show the address on the application. The additional list sits alongside applicable address, birth and Non-ECR evidence. Check the official undertaking and document qualifiers.",
+  "qualification_note": "The Gazette specifies three documents at age 18 or above and two below age 18. The Passport Seva list limits the minor options to entries 1–6 and lists the previous passport for reissue only. The undertaking asks for at least one selected document to show the address on the application. This is only the additional-document count: applicable address, DOB, Non-ECR, minor-family and reissue evidence still need their own check. Two recent captures differed on whether the live exclusion list was labeled indicative; this count is not an eligibility decision, and the Passport Office decides the route.",
+  "screening": {
+    "common_fields": ["tatkaal_background_screen", "tatkaal_origin_screen"],
+    "fresh_fields": ["tatkaal_fresh_category_screen"],
+    "reissue_fields": ["tatkaal_reissue_change_screen"],
+    "minor_fields": ["tatkaal_minor_annexure_c_screen"]
+  },
   "options": [
     {"number": 1, "type": "aadhaar", "label": "Qualifying UIDAI Aadhaar", "qualifier": "Check the exact UIDAI-issued formats and verification requirements. Non-UIDAI small cut-outs or smart cards are excluded."},
     {"number": 2, "type": "pan", "label": "PAN card"},
@@ -17,14 +23,19 @@
     {"number": 13, "type": "service_photo_id", "label": "Qualifying service photo ID", "qualifier": "Issued by a state or central government, PSU, local body or public limited company."}
   ],
   "checks": [
-    {"when": {"application_type": "fresh", "citizenship_basis": "registration"}, "text": "The official fresh-issue Tatkaal exclusion list includes citizenship obtained by registration."},
-    {"when": {"application_type": "fresh", "citizenship_basis": "naturalisation"}, "text": "The official fresh-issue Tatkaal exclusion list includes citizenship obtained by naturalisation."},
-    {"when": {"applicant_name_change": "yes"}, "text": "The official Tatkaal list includes an applicant name change. Confirm which formal change or correction is being requested before relying on the scheme."},
-    {"when": {"application_type": "reissue", "relative_name_change": "yes"}, "text": "The official reissue exclusion list includes a change of father, mother or spouse name. Confirm the application category with Passport Seva before the appointment."},
-    {"when": {"rpo_address_jurisdiction": "outside"}, "text": "A present address outside the RPO’s jurisdiction is on the official Tatkaal exclusion list."},
-    {"when": {"application_type": "reissue", "reissue_reason": "lost"}, "text": "Lost and stolen passport reissues are on the official Tatkaal exclusion list."},
-    {"when": {"application_type": "reissue", "reissue_reason": "stolen"}, "text": "Lost and stolen passport reissues are on the official Tatkaal exclusion list."},
-    {"when": {"application_type": "reissue", "reissue_reason": "short validity"}, "text": "The official Tatkaal list excludes reissue of short-validity passports."},
-    {"when": {"application_type": "reissue", "reissue_reason": "damaged beyond recognition"}, "text": "The official Tatkaal list excludes reissue where the passport is damaged beyond recognition."}
+    {"when": {"application_type": "fresh", "citizenship_basis": "registration"}, "text": "The current Passport Seva Tatkaal list excludes fresh applications by citizens whose Indian citizenship was obtained by registration.", "source_ids": ["GOV-05"]},
+    {"when": {"application_type": "fresh", "citizenship_basis": "naturalisation"}, "text": "The current Passport Seva Tatkaal list excludes fresh applications by citizens whose Indian citizenship was obtained by naturalisation.", "source_ids": ["GOV-05"]},
+    {"when": {"tatkaal_background_screen": "yes"}, "text": "Your answer indicates that at least one item in Passport Seva’s travel, legal or police-history exclusion group may apply. Do not rely on Tatkaal eligibility. Confirm the exact category and route with the Passport Office; you do not need to provide PatraPilot with more detail.", "source_ids": ["GOV-05"]},
+    {"when": {"tatkaal_origin_screen": "yes"}, "text": "Your answer indicates that a Naga-origin or Jammu and Kashmir-origin category on Passport Seva’s Tatkaal exclusion list may apply. Do not rely on Tatkaal eligibility; confirm the exact category and route with the Passport Office.", "source_ids": ["GOV-05"]},
+    {"when": {"application_type": "fresh", "tatkaal_fresh_category_screen": "yes"}, "text": "Your answer indicates that a special fresh-application category on Passport Seva’s Tatkaal exclusion list may apply. Do not rely on Tatkaal eligibility; confirm the exact category and route with the Passport Office.", "source_ids": ["GOV-05"]},
+    {"when": {"application_type": "reissue", "tatkaal_reissue_change_screen": "yes"}, "text": "Your answer indicates that a change-of-particulars category on Passport Seva’s Tatkaal exclusion list may apply. Do not rely on Tatkaal eligibility; confirm the exact category and route with the Passport Office.", "source_ids": ["GOV-05"]},
+    {"when": {"age": {"lt": 18}, "tatkaal_minor_annexure_c_screen": "yes"}, "text": "The current Passport Seva Tatkaal list excludes a minor application with Annexure C. Annexure C is the one-parent non-consent declaration; it is different from the general Annexure D declaration. Confirm the correct minor route with Passport Seva.", "source_ids": ["GOV-02", "GOV-05"]},
+    {"when": {"applicant_name_change": "yes"}, "status": "source_conflict_requires_confirmation", "text": "The current Passport Seva Tatkaal page lists ‘Any change in name’ as ineligible. The official booklet lists some specific marriage-related and minor phonetic spelling-change rows under Tatkaal while excluding major name changes. These source descriptions do not resolve every name-change category. Do not assume Tatkaal is available; confirm the exact requested change with the Passport Office before relying on the scheme.", "source_ids": ["GOV-02", "GOV-05", "GOV-20"]},
+    {"when": {"application_type": "reissue", "relative_name_change": "yes"}, "text": "The current Passport Seva Tatkaal list excludes a change of father, mother or spouse name on reissue. Confirm the application category with Passport Seva before the appointment.", "source_ids": ["GOV-05"]},
+    {"when": {"rpo_address_jurisdiction": "outside"}, "text": "A present address outside the selected RPO’s jurisdiction appears on Passport Seva’s Tatkaal exclusion list. Confirm the correct jurisdiction and application route with Passport Seva.", "source_ids": ["GOV-05"]},
+    {"when": {"application_type": "reissue", "reissue_reason": "lost"}, "text": "Lost and stolen passport reissues are on the current Passport Seva Tatkaal exclusion list.", "source_ids": ["GOV-05"]},
+    {"when": {"application_type": "reissue", "reissue_reason": "stolen"}, "text": "Lost and stolen passport reissues are on the current Passport Seva Tatkaal exclusion list.", "source_ids": ["GOV-05"]},
+    {"when": {"application_type": "reissue", "reissue_reason": "short validity"}, "text": "The current Passport Seva Tatkaal list excludes reissue of a short-validity passport.", "source_ids": ["GOV-05"]},
+    {"when": {"application_type": "reissue", "reissue_reason": "damaged beyond recognition"}, "text": "The current Passport Seva Tatkaal list excludes reissue where the passport is damaged beyond recognition.", "source_ids": ["GOV-05"]}
   ]
 }

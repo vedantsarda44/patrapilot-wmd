@@ -1,0 +1,94 @@
+{
+  "version": "1.0",
+  "status": "synthetic_stress_only",
+  "synthetic_only": true,
+  "not_for_submission": true,
+  "official_layout_references": [
+    {
+      "source_id": "GOV-02",
+      "title": "Passport Seva application form instruction booklet, Version 3.0",
+      "url": "https://www.passportindia.gov.in/AppOnlineProject/pdf/ApplicationformInstructionBooklet-V3.0.pdf",
+      "use": "Reference for the machine-readable application and supplementary form conventions, boxed fields, column labels, and Annexure C/D declaration structure. The synthetic layouts are simplified redraws, not copies or blank official forms."
+    },
+    {
+      "source_id": "GOV-06",
+      "title": "Passport Seva proof-of-address document catalogue",
+      "url": "https://services2.passportindia.gov.in/psp/ListDocuments",
+      "use": "Reference for the listed address-document categories represented by synthetic utility bill, bank passbook, and rent-agreement specimens; no real issuer forms are copied."
+    },
+    {
+      "source_id": "GOV-07",
+      "title": "Passport Seva proof-of-date-of-birth document catalogue",
+      "url": "https://www.passportindia.gov.in/psp/ListDOB",
+      "use": "Reference for synthetic birth, school, and identity-document specimen categories; no real identity document is reproduced."
+    },
+    {
+      "source_id": "GOV-10",
+      "title": "Passport Seva Annexures and Affidavits catalogue",
+      "url": "https://services1.passportindia.gov.in/psp/Annexures",
+      "use": "Reference for Annexure A/G/H type labels in fictional employee-evidence specimens."
+    },
+    {
+      "source_id": "GOV-11",
+      "title": "Passport Seva Application Form FAQ",
+      "url": "https://www.passportindia.gov.in/psp/FaqApplicationForm",
+      "use": "Reference for the government-employee evidence scenario family; this fixture does not test or resolve source-version conflicts."
+    },
+    {
+      "source_id": "GOV-05",
+      "title": "Passport Seva Tatkaal documents and ineligible categories",
+      "url": "https://www.passportindia.gov.in/psp/Tatkaalpassports",
+      "use": "Reference for Tatkaal scenario families and additional-document count checks."
+    },
+    {
+      "source_id": "GOV-08",
+      "title": "Passports (Amendment) Rules, 2025, G.S.R. 156(E)",
+      "url": "https://egazette.gov.in/WriteReadData/2025/261358.pdf",
+      "use": "Reference for synthetic date-of-birth boundary cases around 1 October 2023."
+    }
+  ],
+  "fixture_safety": {
+    "data": "All applicant names, addresses, dates, document numbers, offices, issuers, and appointments are invented by the runner from a fixed seed.",
+    "watermark": "Every generated document page has a visible center and footer SYNTHETIC / FICTIONAL / NOT VALID marking in the image and text layers.",
+    "source_files": "The runner reads no archived government PDF bytes; the registry above records layout references only.",
+    "private_data": "No user records or private databases are read."
+  },
+  "document_layouts": [
+    {"id": "icr_box_form", "formats": ["pdf"], "reference": "GOV-02", "description": "Simplified boxed application/supplementary form with labels and synthetic values in ruled rows."},
+    {"id": "certificate_table", "formats": ["pdf"], "reference": "GOV-02", "description": "Fictional registrar or school certificate with centered title and two-column particulars table."},
+    {"id": "identity_card", "formats": ["pdf", "png", "jpeg"], "reference": "GOV-07", "description": "Generic fictional card face with a frame, labeled holder fields, and no government emblems or realistic number formats."},
+    {"id": "utility_statement", "formats": ["pdf"], "reference": "GOV-06", "description": "Fictional service statement with customer, service-address, PIN, and billing rows."},
+    {"id": "formal_declaration", "formats": ["pdf"], "reference": "GOV-02", "description": "Simplified fictional declaration page with title, numbered clauses, and synthetic signatory particulars."},
+    {"id": "appointment_receipt", "formats": ["pdf"], "reference": "GOV-02", "description": "Fictional receipt-style header and appointment particulars; no real barcode or appointment identifier."},
+    {"id": "multi_page_form", "formats": ["pdf"], "reference": "GOV-02", "description": "Two-page synthetic application with the DOB and address fields on page 2."}
+  ],
+  "scenario_families": [
+    {"id": "fresh_clean_pdf", "focus": "matching application, DOB, and present-address proof"},
+    {"id": "fresh_clean_table", "focus": "table and certificate layouts with matching anchors"},
+    {"id": "dob_material_mismatch", "focus": "application/certificate DOB conflict"},
+    {"id": "name_order_review", "focus": "name-order difference review"},
+    {"id": "address_pin_mismatch", "focus": "present-address PIN mismatch"},
+    {"id": "ambiguous_numeric_dob", "focus": "day/month ambiguity must stay unresolved"},
+    {"id": "invalid_calendar_dob", "focus": "invalid calendar date must stay unresolved"},
+    {"id": "duplicate_conflicting_dob", "focus": "conflicting duplicate labeled values"},
+    {"id": "label_value_next_line", "focus": "following-line label/value extraction"},
+    {"id": "multi_page_form", "focus": "page-aware PDF extraction"},
+    {"id": "asserted_type_conflict", "focus": "visible user-asserted type conflict"},
+    {"id": "receipt_as_intake", "focus": "receipt classification and intake extraction"},
+    {"id": "holder_name_scoping", "focus": "supporting-document holder scope"},
+    {"id": "spouse_passport_scoping", "focus": "spouse passport field scope"},
+    {"id": "dob_cutoff_before", "focus": "pre-cutoff DOB proof category"},
+    {"id": "dob_cutoff_on", "focus": "post-cutoff birth-certificate category"},
+    {"id": "tatkaal_adult_18", "focus": "adult Tatkaal minimum count boundary"},
+    {"id": "tatkaal_minor", "focus": "minor Tatkaal minimum and option set"},
+    {"id": "tatkaal_exclusion", "focus": "explicit Tatkaal exclusion"},
+    {"id": "government_employee", "focus": "government employee evidence options"},
+    {"id": "expiry_reissue", "focus": "normal expiry reissue and old-passport proof"},
+    {"id": "expiry_over_three_years", "focus": "conditional older-expiry branch and source gap"},
+    {"id": "image_png_ocr", "focus": "PNG processing and optional local OCR readiness"},
+    {"id": "image_jpeg_ocr", "focus": "JPEG processing and optional local OCR readiness"},
+    {"id": "invalid_pdf", "focus": "clear rejection of corrupt PDF bytes"},
+    {"id": "empty_upload", "focus": "clear rejection of empty upload"},
+    {"id": "page_limit", "focus": "PDF page-count processing boundary"}
+  ]
+}

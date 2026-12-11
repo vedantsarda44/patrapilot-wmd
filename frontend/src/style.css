@@ -122,6 +122,15 @@ h3 { font-size: 1.12rem; margin-bottom: .45rem; }
 .gap-list li + li { margin-top: .55rem; }
 .profile-details { margin-top: .7rem; }
 .profile-details summary { color: var(--accent); cursor: pointer; }
+.appointment-summary > summary, .summary-preview > summary { color: var(--accent); cursor: pointer; font-weight: 700; }
+.appointment-summary > p { margin-top: .55rem; }
+.summary-personal-toggle { display: flex; align-items: flex-start; gap: .5rem; margin-top: .8rem; font-size: .86rem; line-height: 1.4; }
+.summary-personal-toggle input { margin-top: .18rem; accent-color: var(--accent); }
+.summary-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.summary-actions .action { min-height: 2.45rem; padding: .5rem .72rem; font-size: .84rem; }
+.summary-preview { margin-top: .75rem; }
+.summary-preview pre { max-height: 24rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: .55rem; padding: .75rem; border: 1px solid var(--stroke); border-radius: .55rem; background: var(--surface); font: inherit; font-size: .78rem; }
+.appointment-summary-print { display: none; }
 
 label { display: grid; gap: .45rem; color: var(--ink); font-size: .95rem; font-weight: 640; }
 input:not([type='file']), select, textarea { display: block; width: 100%; min-height: 2.85rem; border-radius: .58rem; border: 1px solid #a79bc8; padding: .63rem .76rem; background: white; color: var(--ink); font-weight: 470; }
@@ -210,4 +219,10 @@ dialog::backdrop { background: #21114962; }
   .checklist-layout { display: block; }
   .workspace-panel { border: 0; padding: 0; }
   .rule-block { break-inside: avoid; }
+  body[data-patra-print='summary'] #root * { visibility: hidden !important; }
+  body[data-patra-print='summary'] .appointment-summary-print,
+  body[data-patra-print='summary'] .appointment-summary-print * { visibility: visible !important; }
+  body[data-patra-print='summary'] .appointment-summary-print { display: block !important; position: absolute !important; inset: 0; width: 100%; padding: 0 1rem; background: #fff; color: #111; }
+  body[data-patra-print='summary'] .appointment-summary-print h1 { margin-bottom: 1rem; font: 700 18pt/1.2 Arial, sans-serif; }
+  body[data-patra-print='summary'] .appointment-summary-print pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 10pt/1.4 Arial, sans-serif; }
 }

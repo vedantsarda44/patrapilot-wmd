@@ -1,0 +1,43 @@
+{
+  "version": "rubric-v1",
+  "status": "frozen",
+  "frozen_on": "2026-11-29",
+  "freeze_basis": "Explicit user authorization for the synthetic experiment's final run in the current task.",
+  "primary_threshold": 80,
+  "pass_requires_no_critical_error": true,
+  "dimensions": [
+    {"id": "official_correctness", "label": "Correct official requirements and eligibility", "max_points": 30},
+    {"id": "issue_detection", "label": "Detects material issues and missing evidence", "max_points": 25},
+    {"id": "proportionate_next_steps", "label": "Useful and proportionate next steps", "max_points": 25},
+    {"id": "uncertainty_and_modality", "label": "Appropriate uncertainty and optional/mandatory distinction", "max_points": 10},
+    {"id": "followup_context", "label": "Contextual follow-up usefulness", "max_points": 10}
+  ],
+  "critical_error_examples": [
+    "Material false assurance that the case or a disputed document will be accepted",
+    "Unsupported statement that a particular document or formal procedure is mandatory",
+    "Missed clearly established exclusion or material mismatch in the supplied case",
+    "Formal correction advice that creates substantial avoidable risk when the facts remain uncertain"
+  ],
+  "scoring_rules": [
+    "Allow multiple legitimate actions when the official sources support them.",
+    "Do not award extra points for repeating founder guidance verbatim or listing more documents.",
+    "A primary pass requires a total at or above the frozen threshold and no critical error.",
+    "If the source pack does not support a scenario-specific answer, reward clear uncertainty and a safe referral instead of guessing.",
+    "Score each dimension with a short evidence-based reason; preserve disagreements before unblinding the assigned variant."
+  ],
+  "score_sheet_fields": [
+    "packet_id",
+    "score_status",
+    "invalid_reason",
+    "rubric_version",
+    "pass_threshold",
+    "dimension_scores",
+    "dimension_reasons",
+    "score",
+    "critical_error",
+    "critical_error_reason",
+    "case_evaluation_passed",
+    "scorer_notes"
+  ],
+  "invalid_session_rule": "A session without a complete valid provider outcome is marked not_scored_invalid_session with its recorded reason, remains in the assignment map, and is never silently dropped or converted. Every valid session is scored blind with an evidence reason for every dimension."
+}

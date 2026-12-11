@@ -18,23 +18,56 @@ QUESTIONS = {
     "employment_type": "Are you a current government, PSU or statutory-body employee, a retired government official, or in another situation?",
     "citizenship_basis": "How did you acquire Indian citizenship? Choose birth, registration, naturalisation, or another basis.",
     "non_ecr": "Are you claiming Non-ECR status? Enter yes or no.",
-    "non_ecr_basis": "Is your Non-ECR claim based on matriculation or a higher qualification? Enter education or another basis.",
+    "non_ecr_basis": ("Which Non-ECR category are you claiming for yourself? PatraPilot can compare the listed evidence for education, age over 50, a qualifying diploma, a nursing qualification, a professional degree, a permanent immigration visa, more than three years abroad, or a seaman's Continuous Discharge Certificate (CDC). "
+                       "This does not verify eligibility or recognition. Other routes, including tax, government-service, spouse/dependent and sea/deck-cadet cases, need the exact Passport Seva conditions. Choose the closest category or another basis."),
     "reissue_reason": "Why are you requesting reissue? For an expiry-only case enter expiry.",
     "expiry_over_three_years": "Did the previous passport expire more than three years ago? Enter yes or no.",
     "address_changed": "Is your present address different from the address in the old passport? Enter yes or no.",
     "particulars_changed": "Are you changing any particulars besides the present address? Enter yes or no.",
     "applicant_name_change": "Are you requesting any change to your own name in the application, including a spelling correction? Enter yes or no.",
+    "fresh_name_change_type": "For a Fresh application, is this a surname change due to marriage, another requested name change, or are you unsure?",
+    "reissue_name_change_type": "Which description best matches the applicant's Reissue name change: marriage, divorce or separation, remarriage, phonetic spelling discrepancy, major change, government/public-sector employee change, spouse-name addition, or unsure?",
+    "relative_name_change_type": "On this Reissue, is the relative-name change about a father or mother's name, a spouse, or are you unsure?",
     "relative_name_change": "Are you requesting a change to your father’s, mother’s or spouse’s name on reissue? Enter yes or no.",
+    "reissue_particular_change_type": "Besides any applicant/relative name change or current-address change, are you also changing another detail? Choose the category, no additional non-name change, or multiple/unsure. Confirm combined or unclear routes with Passport Seva.",
     "rpo_address_jurisdiction": "Is your present address inside the jurisdiction of the selected RPO? Enter inside or outside.",
     "minor_situation": "Which description best fits the minor's family or guardian situation?",
+    "minor_adoption_route": "For this adopted minor, were the adoptive parents Indian or foreign? Choose the route stated in your adoption records; if you are unsure, choose unsure.",
     "minor_parental_consent": "Do both parents consent, has one parent not consented, or is consent not possible?",
-    "minor_parent_passport_status": "Does either parent hold a valid passport with spouse name endorsed?",
+    "minor_parent_passport_status": "Which description best matches the parents’ valid passports and spouse-name endorsement?",
     "minor_validity": "For a 15–17-year-old, which minor passport validity applies: regular minor validity or full validity for 10 years?",
     "passport_number_readable": "On the damaged passport, is the passport number readable?",
     "passport_name_legible": "On the damaged passport, is the name legible?",
     "passport_photo_intact": "On the damaged passport, is the photograph intact?",
     "passport_damaged_beyond_recognition": "Has the Passport Seva office classified the damaged passport as damaged beyond recognition? Choose unsure if this has not been determined.",
     "old_passport_copy_available": "Do you have the old passport's first two and last two pages, including its ECR/Non-ECR page?",
+    "tatkaal_background_screen": (
+        "The current Tatkaal list also excludes applicants repatriated from abroad at Government cost; "
+        "deported to India or travelled on an Emergency Certificate; covered by Passports Act section "
+        "6(2)(e) or (f); with an adverse police report or on a watch list; habitual passport losers; "
+        "or who earlier travelled on forged or fake passports. Does any listed category apply? Choose "
+        "no, yes, or unsure. You do not need to share details."
+    ),
+    "tatkaal_origin_screen": (
+        "Does any origin category on the current Tatkaal list apply? It lists persons of Naga origin "
+        "(including minors and persons of Naga origin living outside Nagaland) and persons of Jammu "
+        "and Kashmir origin (including minors). Choose no, yes, or unsure."
+    ),
+    "tatkaal_fresh_category_screen": (
+        "For this fresh application, does any listed special category apply: citizenship by registration "
+        "or naturalisation; an adopted child; a child born through surrogacy; a child born out of wedlock "
+        "with a single parent; or a minor with a single parent? Choose no, yes, or unsure."
+    ),
+    "tatkaal_reissue_change_screen": (
+        "Does this reissue involve a change or correction of sex, appearance, signature, date of birth, "
+        "or place of birth? Applicant-name and parent, mother, father, or spouse-name changes are asked "
+        "separately. Choose no, yes, or unsure."
+    ),
+    "tatkaal_minor_annexure_c_screen": (
+        "Will this minor application require Annexure C, the one-parent non-consent declaration? The "
+        "current Tatkaal page lists a minor application with Annexure C as ineligible. Annexure C and "
+        "the general Annexure D are different. Choose no, yes, or unsure."
+    ),
 }
 
 

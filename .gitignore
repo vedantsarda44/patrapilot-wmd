@@ -5,8 +5,9 @@ __pycache__/
 .ruff_cache/
 *.py[cod]
 *.sqlite*
+*.key
+*.key.*
 node_modules/
 dist/
-frontend/dist/
 data/
 .DS_Store

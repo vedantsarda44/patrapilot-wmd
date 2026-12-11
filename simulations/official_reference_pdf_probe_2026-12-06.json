@@ -1,0 +1,100 @@
+{
+  "generated_at_utc": "2026-12-05T23:13:46.298703+00:00",
+  "source_dir": "knowledge\\raw_sources",
+  "file_count": 9,
+  "field_values_included": false,
+  "scope": "Parser-safety probe over locally archived official reference PDFs only.",
+  "limitations": [
+    "Does not test applicant documents, OCR quality, case guidance, passport-office acceptance, or accuracy.",
+    "PDFs over the configured page limit are recorded as rejected rather than partially evaluated."
+  ],
+  "files": [
+    {
+      "file": "ApplicationformInstructionBooklet-V3.0.pdf",
+      "sha256": "3ba564aa54d839b805064cc47c22a9194682b65de2656c931cb25531e5745e2a",
+      "bytes": 628765,
+      "status": "needs_review",
+      "document_type": "other",
+      "field_names": [],
+      "warning_count": 2,
+      "reference_guarded": true
+    },
+    {
+      "file": "Citizen_Charter_July_2026.pdf",
+      "sha256": "5dc24aadfb2ed993bd4ea8ad46d99e800702fff12092a99504678952f9c13464",
+      "bytes": 405632,
+      "status": "partial",
+      "document_type": "other",
+      "field_names": [],
+      "warning_count": 3,
+      "reference_guarded": true
+    },
+    {
+      "file": "GSR-156-E-2025-egazette.pdf",
+      "sha256": "0bb69aec9bd5ea333dd1ef9a2b8766994af72875200a11973c8f04b45daf4de2",
+      "bytes": 1864529,
+      "status": "needs_review",
+      "document_type": "other",
+      "field_names": [],
+      "warning_count": 2,
+      "reference_guarded": true
+    },
+    {
+      "file": "GSR-156-E-2025-Gazette-Notification-DoB.pdf",
+      "sha256": "0bb69aec9bd5ea333dd1ef9a2b8766994af72875200a11973c8f04b45daf4de2",
+      "bytes": 1864529,
+      "status": "needs_review",
+      "document_type": "other",
+      "field_names": [],
+      "warning_count": 2,
+      "reference_guarded": true
+    },
+    {
+      "file": "GSR-516-E-2026-egazette.pdf",
+      "sha256": "43b09cff5adf9c0ed0c297233f48eccf25c28c3d08a6c1d764cc526d1f677486",
+      "bytes": 809031,
+      "status": "needs_review",
+      "document_type": "other",
+      "field_names": [],
+      "warning_count": 2,
+      "reference_guarded": true
+    },
+    {
+      "file": "GSR-820-E-2026-egazette.pdf",
+      "sha256": "00996654c857710b5e9fe0bb14f49b8e54f38a72258b7f3656450a41b17c9f31",
+      "bytes": 519889,
+      "status": "needs_review",
+      "document_type": "other",
+      "field_names": [],
+      "warning_count": 2,
+      "reference_guarded": true
+    },
+    {
+      "file": "Latest_Passport_Manual_for_disclosure_under_RTI_Act.pdf",
+      "sha256": "5d8e5e7426bca21cd704c1b53275784942f77e630ea995b525f867d715a24450",
+      "bytes": 1403884,
+      "status": "rejected",
+      "reason": "PDF exceeds the 40-page processing limit."
+    },
+    {
+      "file": "NOT_eligible_for_Tatkaal_Scheme_English.pdf",
+      "sha256": "3ba96226944f33f87a0be0e11abd10ec19afbed5803ecafca23923cb6ef99845",
+      "bytes": 192447,
+      "status": "needs_review",
+      "document_type": "other",
+      "field_names": [],
+      "warning_count": 1,
+      "reference_guarded": false
+    },
+    {
+      "file": "Undertaking_for_Tatkaal_Scheme_English.pdf",
+      "sha256": "ca69bc434b8dc129387072967bff4fad65e3a50d1186bcde895ed7d398236121",
+      "bytes": 382041,
+      "status": "partial",
+      "document_type": "tatkaal_undertaking",
+      "field_names": [],
+      "warning_count": 2,
+      "reference_guarded": true
+    }
+  ]
+}

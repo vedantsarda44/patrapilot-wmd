@@ -1,25 +1,6 @@
-const STARTER_QUESTIONS = [
-  'What does Non-ECR status mean?',
-  'What should I bring to my appointment?',
-  'How do I check a mismatch in my documents?',
-];
+import { questionsFor } from './chatQuestions.logic.js';
 
-const ECR_QUESTIONS = [
-  'Am I eligible for Non-ECR?',
-  'Which documents prove Non-ECR eligibility?',
-  'How do I change ECR status on my passport?',
-];
-
-const CASE_QUESTIONS = [
-  'What should I bring to my appointment?',
-  'What should I check first?',
-  'What does this mismatch mean?',
-];
-
-export function questionsFor(context) {
-  if (!context) return STARTER_QUESTIONS;
-  return /\bnon[\s-]*ecr\b|\becr\b|emigration\s+check/i.test(context) ? ECR_QUESTIONS : CASE_QUESTIONS;
-}
+export { questionsFor };
 
 export function QuestionPresets({ context, onAsk, label = 'Related questions', disabled = false, variant = '' }) {
   const questions = questionsFor(context);

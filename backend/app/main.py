@@ -1,4 +1,7 @@
 import os
+import asyncio
+import logging
+import threading
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -9,8 +12,9 @@ from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Respon
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
+from starlette.formparsers import MultiPartParser
 
-from .consultation import ProviderError, provider_from_env
+from .consultation import LocalChecklist, ProviderError, provider_from_env
 from .demo import demo_documents
 from .experiments import ExperimentClient, ExperimentDegradedError
 from .extraction import ExtractionError, extract
@@ -25,7 +29,23 @@ INDIA = timezone(timedelta(hours=5, minutes=30))
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 MAX_DOCUMENTS = 16
 MAX_MESSAGES = 40
+CASE_EXPIRY_SWEEP_INTERVAL_SECONDS = 60 * 60
+UPLOAD_NOTICE_VERSION = "pp-upload-v1"
 bearer = HTTPBearer(auto_error=False)
+logger = logging.getLogger(__name__)
+
+# The request body limit is also the maximum upload size. Keep Starlette's
+# upload spool below that limit in memory so identity files never spill to an
+# unencrypted temporary file. The body gate bounds the per-request allocation.
+MultiPartParser.spool_max_size = MAX_UPLOAD_BYTES + 16 * 1024
+
+
+def production_mode():
+    return os.environ.get("PATRA_ENV", "development").strip().casefold() in {"prod", "production"}
+
+
+def privacy_reviewed():
+    return os.environ.get("PATRA_PRIVACY_REVIEWED") == "1"
 
 
 def case_token(credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]):
@@ -34,17 +54,59 @@ def case_token(credentials: Annotated[HTTPAuthorizationCredentials | None, Depen
     return credentials.credentials
 
 
+async def _sweep_expired_cases(db: CaseStore):
+    """Remove expired payloads periodically even while the server stays online."""
+    while True:
+        await asyncio.sleep(CASE_EXPIRY_SWEEP_INTERVAL_SECONDS)
+        try:
+            await asyncio.to_thread(db.cleanup_expired)
+        except Exception:
+            # Do not include case IDs, payloads, or filesystem details in logs.
+            logger.error("Expired-case cleanup failed; it will retry next interval.")
+
+
 Token = Annotated[str, Depends(case_token)]
 
 
 class BodyLimit:
-    def __init__(self, app):
+    def __init__(self, app, upload_slots: int = 2, read_only_preview: bool | None = None):
         self.app = app
+        self.upload_slots = asyncio.Semaphore(upload_slots)
+        self.read_only_preview = read_only_preview
+
+    def _preview_write_detail(self, method: str, path: str):
+        """Reject preview writes before FastAPI parses their request bodies."""
+        parts = [part for part in path.strip("/").split("/") if part]
+        if method == "POST" and parts == ["api", "cases"]:
+            return "Case creation is disabled in this read-only preview. Ask a general question or open the fictional example."
+        if len(parts) < 3 or parts[:2] != ["api", "cases"]:
+            return None
+
+        if len(parts) == 4 and parts[3] == "documents" and method == "POST":
+            return "File uploads are disabled in this hosted preview. Use the built-in fictional example."
+        if len(parts) == 5 and parts[3] == "documents" and method in {"PATCH", "DELETE"}:
+            return "Document changes are disabled in this read-only preview."
+        if len(parts) == 3 and method == "DELETE":
+            return "Case changes are disabled in this hosted preview."
+        if len(parts) == 4 and ((method, parts[3]) in {
+                ("PATCH", "profile"), ("PUT", "experience-rating"), ("POST", "chat")}):
+            return "Case changes are disabled in this hosted preview."
+        return None
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
+        read_only_preview = self.read_only_preview
+        if read_only_preview is None:
+            uploads_enabled = (not production_mode() or
+                               (os.environ.get("PATRA_REAL_DOCUMENTS_ENABLED") == "1" and privacy_reviewed()))
+            read_only_preview = production_mode() and not uploads_enabled
+        if read_only_preview:
+            denial = self._preview_write_detail(scope.get("method", ""), scope.get("path", ""))
+            if denial:
+                await JSONResponse({"detail": denial}, status_code=403)(scope, receive, send)
+                return
         limit = MAX_UPLOAD_BYTES + 16 * 1024 if scope["path"].endswith("/documents") else 48 * 1024
         seen = 0
         too_large = False
@@ -67,15 +129,27 @@ class BodyLimit:
             if name == b"content-length" and value.isdigit() and (len(value) > 12 or int(value) > limit):
                 await JSONResponse({"detail": "Request body exceeds the permitted size."}, status_code=413)(scope, receive, send)
                 return
-        await self.app(scope, bounded_receive, bounded_send)
+        if scope.get("method") == "POST" and scope.get("path", "").endswith("/documents"):
+            async with self.upload_slots:
+                await self.app(scope, bounded_receive, bounded_send)
+        else:
+            await self.app(scope, bounded_receive, bounded_send)
 
 
 def create_app(db_path: Path | None = None, today=None, provider=None, experiment=None, knowledge_dir=None):
-    db = CaseStore(Path(db_path or os.environ.get("PATRA_DB", ROOT / "data" / "cases.sqlite3")))
+    is_production = production_mode()
+    retention_days = int(os.environ.get("PATRA_CASE_RETENTION_DAYS", "30"))
+    db = CaseStore(Path(db_path or os.environ.get("PATRA_DB", ROOT / "data" / "cases.sqlite3")),
+                   production=is_production, retention_days=retention_days)
+    real_documents_enabled = (not is_production or
+                              (os.environ.get("PATRA_REAL_DOCUMENTS_ENABLED") == "1" and privacy_reviewed()))
     knowledge = Knowledge(Path(knowledge_dir or ROOT / "knowledge"))
     consultation = provider or provider_from_env()
+    preview_consultation = LocalChecklist()
     day = today or (lambda: datetime.now(INDIA).date())
     local_expert_preview = os.environ.get("PATRA_LOCAL_EXPERT_PREVIEW") == "1"
+    demo_lock = threading.Lock()
+    demo_cache = None
 
     @asynccontextmanager
     async def lifespan(application: FastAPI):
@@ -89,15 +163,21 @@ def create_app(db_path: Path | None = None, today=None, provider=None, experimen
         else:
             application.state.experiment = experiment
         db.initialize()
+        cleanup_task = asyncio.create_task(_sweep_expired_cases(db))
         try:
             yield
         finally:
+            cleanup_task.cancel()
+            await asyncio.gather(cleanup_task, return_exceptions=True)
             close = getattr(application.state.experiment, "close", None)
             if close:
                 close()
 
-    application = FastAPI(title="PatraPilot", version="0.1.0", lifespan=lifespan)
-    application.add_middleware(BodyLimit)
+    application = FastAPI(title="PatraPilot", version="0.2.0", lifespan=lifespan,
+                          docs_url=None if is_production else "/docs",
+                          redoc_url=None if is_production else "/redoc",
+                          openapi_url=None if is_production else "/openapi.json")
+    application.add_middleware(BodyLimit, read_only_preview=is_production and not real_documents_enabled)
     assets = FRONTEND_BUILD / "assets"
     if assets.is_dir():
         application.mount("/assets", StaticFiles(directory=assets), name="frontend-assets")
@@ -115,6 +195,15 @@ def create_app(db_path: Path | None = None, today=None, provider=None, experimen
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; "
+            "form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+            "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'"
+        )
+        if is_production and os.environ.get("PATRA_HTTPS_TERMINATED") == "1":
+            response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         return response
 
     @application.exception_handler(CaseNotFound)
@@ -139,11 +228,20 @@ def create_app(db_path: Path | None = None, today=None, provider=None, experimen
                 return document
         raise HTTPException(404, "Document could not be found.")
 
+    def mutable_case(case_id: str, token: str):
+        case, _version = db.read(case_id, token)
+        if is_production and case.get("synthetic_fixture"):
+            raise HTTPException(403, "The built-in fictional example is read-only.")
+        if is_production and not real_documents_enabled:
+            raise HTTPException(403, "Case changes are disabled in this hosted preview.")
+        return case
+
     def build_report(case):
-        if local_expert_preview:
-            return knowledge.report(case, day(), include_recommendations=True)
         experiment_client = application.state.experiment
-        include_recommendations = False
+        # The post-hackathon default includes the founder-approved safety-net
+        # tips as a separate optional layer. An active experiment still owns
+        # the treatment split; unassigned/control cases do not inherit Expert.
+        include_recommendations = local_expert_preview or experiment_client.mode == "unconfigured"
         if case.get("synthetic_fixture"):
             if experiment_client.mode == "fixture":
                 preview = experiment_client.assignment_for_case(case["id"])
@@ -174,20 +272,42 @@ def create_app(db_path: Path | None = None, today=None, provider=None, experimen
                 "knowledge_version": knowledge.catalog["version"],
                 "verified_source_count": sum(src.get("verification") == "verified" for src in knowledge.sources.values()),
                 "experiment_mode": getattr(request.app.state.experiment, "mode", "unknown"),
-                "local_expert_preview": local_expert_preview}
+                "local_expert_preview": local_expert_preview,
+                "case_encryption": "AES-256-GCM",
+                "case_retention_days": db.retention_days,
+                "upload_notice_version": UPLOAD_NOTICE_VERSION,
+                "synthetic_only_uploads": not real_documents_enabled,
+                "public_preview_read_only": is_production and not real_documents_enabled}
 
     @application.post("/api/cases", status_code=201)
     def create_case(initial: CaseCreate | None = None):
         initial = initial or CaseCreate()
         if local_expert_preview and initial.enroll_experiment:
             raise HTTPException(422, "Experiment enrollment is disabled in local Expert preview.")
+        if is_production and initial.synthetic:
+            raise HTTPException(403, "Synthetic cases are created by the built-in fictional example.")
+        if is_production and not real_documents_enabled:
+            raise HTTPException(403, "Case creation is disabled in this read-only preview. Ask a general question or open the fictional example.")
         if initial.enroll_experiment and not initial.synthetic:
             raise HTTPException(422, "Experiment enrollment requires an explicitly synthetic case.")
+        if is_production and not initial.synthetic and initial.fields:
+            raise HTTPException(403, "This hosted preview accepts fictional cases only. Use the fictional example or ask a general question.")
         case, token = db.create(initial.fields, synthetic=initial.synthetic, enroll_experiment=initial.enroll_experiment)
         return {**case_view(case), "token": token}
 
     @application.post("/api/demo", status_code=201)
     def create_demo():
+        nonlocal demo_cache
+        if is_production:
+            with demo_lock:
+                if demo_cache is None:
+                    demo_cache = _make_demo_case()
+                case, token = demo_cache
+        else:
+            case, token = _make_demo_case()
+        return {**case_view(case), "token": token}
+
+    def _make_demo_case():
         documents = [{**extract(blob), "id": uuid4().hex, "corrections": {}}
                      for blob in demo_documents(day())]
         case, token = db.create({"employment_type": "other", "non_ecr": "yes", "non_ecr_basis": "education",
@@ -196,7 +316,18 @@ def create_app(db_path: Path | None = None, today=None, provider=None, experimen
         def seed(current):
             current["documents"].extend(documents)
 
-        return {**case_view(db.update(case["id"], token, seed)), "token": token}
+        return db.update(case["id"], token, seed), token
+
+    @application.post("/api/general-chat")
+    def general_chat(body: MessageRequest):
+        # Public-preview questions are evaluated locally, returned to the
+        # current browser, and never written to the case database or sent to a
+        # hosted model. Follow-up history is intentionally not retained here.
+        report = knowledge.report({"confirmed": {}, "documents": []}, day(), include_recommendations=False)
+        answer = preview_consultation.consult(report, [], body.message)
+        answer["sources"] = knowledge.citations(answer["source_ids"])
+        answer["experiment"] = None
+        return answer
 
     @application.get("/api/cases/{case_id}")
     def get_case(case_id: str, token: Token):
@@ -205,22 +336,33 @@ def create_app(db_path: Path | None = None, today=None, provider=None, experimen
 
     @application.put("/api/cases/{case_id}/experience-rating")
     def set_experience_rating(case_id: str, token: Token, update: ExperienceRatingUpdate):
+        mutable_case(case_id, token)
         case = db.update(case_id, token, lambda current: current.__setitem__("experience_rating", update.rating))
         return {"experience_rating": case["experience_rating"]}
 
     @application.patch("/api/cases/{case_id}/profile")
     def update_profile(case_id: str, token: Token, update: ProfileUpdate):
+        mutable_case(case_id, token)
         return case_view(db.update(case_id, token, lambda case: case["confirmed"].update(update.fields)))
 
     @application.delete("/api/cases/{case_id}", status_code=204)
     def delete_case(case_id: str, token: Token):
+        mutable_case(case_id, token)
         db.delete(case_id, token)
         return Response(status_code=204)
 
     @application.post("/api/cases/{case_id}/documents", status_code=201)
     def upload(case_id: str, token: Token, file: Annotated[UploadFile, File()],
+               upload_notice_acknowledged: Annotated[bool, Form()],
+               upload_notice_version: Annotated[str, Form(pattern=r"^[a-z0-9-]{1,32}$")],
                document_type: Annotated[str | None, Form(pattern=r"^[a-z][a-z0-9_]{0,49}$")] = None):
         case, _version = db.read(case_id, token)
+        if is_production and case.get("synthetic_fixture"):
+            raise HTTPException(403, "The built-in fictional example is read-only.")
+        if is_production and not case.get("synthetic_fixture") and not real_documents_enabled:
+            raise HTTPException(403, "Document uploads are disabled in this hosted preview. Use the fictional example.")
+        if not upload_notice_acknowledged or upload_notice_version != UPLOAD_NOTICE_VERSION:
+            raise HTTPException(422, "Review and acknowledge the current upload notice before processing this file.")
         if len(case["documents"]) >= MAX_DOCUMENTS:
             raise HTTPException(409, "This case has reached the document limit.")
         data = file.file.read(MAX_UPLOAD_BYTES + 1)
@@ -234,7 +376,11 @@ def create_app(db_path: Path | None = None, today=None, provider=None, experimen
         except ExtractionError as exc:
             raise HTTPException(422, str(exc)) from exc
         document = {**extraction, "id": uuid4().hex, "corrections": {},
-                    "added_at": datetime.now(timezone.utc).isoformat()}
+                    "added_at": datetime.now(timezone.utc).isoformat(),
+                    "upload_notice_acknowledgement": {
+                        "version": upload_notice_version,
+                        "recorded_at": datetime.now(timezone.utc).isoformat(),
+                    }}
 
         def append(current):
             if len(current["documents"]) >= MAX_DOCUMENTS:
@@ -246,6 +392,7 @@ def create_app(db_path: Path | None = None, today=None, provider=None, experimen
 
     @application.patch("/api/cases/{case_id}/documents/{document_id}")
     def correct_document(case_id: str, document_id: str, token: Token, update: DocumentUpdate):
+        mutable_case(case_id, token)
         def patch(case):
             document = document_for(case, document_id)
             document["corrections"].update(update.fields)
@@ -259,12 +406,14 @@ def create_app(db_path: Path | None = None, today=None, provider=None, experimen
 
     @application.delete("/api/cases/{case_id}/documents/{document_id}", status_code=204)
     def delete_document(case_id: str, document_id: str, token: Token):
+        mutable_case(case_id, token)
         def remove(case):
             case["documents"].remove(document_for(case, document_id))
             # Prior consultation may quote values from this document.
             case["messages"].clear()
 
         db.update(case_id, token, remove)
+        db.checkpoint()
         return Response(status_code=204)
 
     @application.get("/api/cases/{case_id}/report")
@@ -274,6 +423,7 @@ def create_app(db_path: Path | None = None, today=None, provider=None, experimen
 
     @application.post("/api/cases/{case_id}/chat")
     def chat(case_id: str, token: Token, body: MessageRequest, request: Request):
+        mutable_case(case_id, token)
         case, version = db.read(case_id, token)
         if getattr(consultation, "hosted", consultation.mode in {"gemini", "orcarouter"}) and not case.get("synthetic_fixture"):
             raise HTTPException(422, "Hosted consultation is available for explicitly fictional test cases. Document comparison and the checklist are local.")

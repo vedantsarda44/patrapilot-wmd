@@ -1,16 +1,25 @@
 {
   "id": "normal-fresh-minor-common-edge",
-  "version": "2026-11-28.1",
-  "source_ids": ["GOV-02", "GOV-06", "GOV-10"],
+  "version": "2026-12-05.2",
+  "source_ids": [
+    "GOV-02",
+    "GOV-06",
+    "GOV-10",
+    "GOV-22",
+    "GOV-23"
+  ],
   "conditions": {
     "application_type": "fresh",
     "scheme": "normal",
-    "age": {"lt": 18}
+    "age": {
+      "lt": 18
+    }
   },
   "fields": {
     "citizenship": "citizenship_basis",
     "situation": "minor_situation",
     "consent": "minor_parental_consent",
+    "adoption_route": "minor_adoption_route",
     "parent_passport": "minor_parent_passport_status",
     "validity": "minor_validity"
   },
@@ -19,11 +28,15 @@
     "both_consent": "both parents consent",
     "one_parent_not_consented": "one parent did not consent",
     "consent_not_possible": "consent not possible",
-    "valid_parent_passport": "one or both valid with spouse name endorsed",
+    "valid_parent_passport": "at least one parent has a valid passport with spouse name endorsed",
     "no_parent_passport": "neither parent has a valid passport",
     "short_validity": "short validity",
     "full_validity": "full validity",
-    "unknown": "unsure"
+    "unknown": "unsure",
+    "valid_parent_without_endorsement": "a parent has a valid passport but spouse name is not endorsed",
+    "adopted_situation": "adopted",
+    "indian_adopters": "adopted by indian parents",
+    "foreign_adopters": "adopted by foreign parents"
   },
   "special_situations": [
     "divorced parents",
@@ -47,10 +60,15 @@
     "special_situation": "This family or guardian situation has a separate minor-document row. This common branch does not infer Annexure C or D; use the official Document Advisor for the applicable documents.",
     "consent": "This consent situation is outside the common two-parent-consent branch. Do not infer Annexure C or D from a single-parent, unavailable-consent or guardian description; check the official Document Advisor.",
     "one_parent_branch": "This is only the booklet's explicit case where one parent has not given consent and no separate family or guardian situation applies. Annexure C is listed for that condition; verify the current form and branch with the official advisor.",
-    "passport_status": "The parent-passport status does not match either common booklet row. Check the official Document Advisor for the exact minor branch.",
-    "full_validity": "A 15–17-year-old seeking a full-validity passport has a separate row in the booklet. Check the official Document Advisor for that row and any conditional supporting documents.",
-    "post_pv": "The booklet's row for a minor whose parents do not hold valid passports adds document 41 if post-police verification is required. This module does not determine whether post-PV is required; confirm with the official advisor.",
-    "common_partial": "Partial coverage: this handles only the ordinary domestic Normal fresh-minor branch. It does not determine police-verification requirements or establish document acceptance. Check the current official advisor and original-document qualifiers."
+    "passport_status": "The parent-passport facts do not match a verified branch. Confirm whether any parent has a valid passport and whether the spouse name is endorsed; then check the current official advisor.",
+    "full_validity": "For a 15–17-year-old seeking 10-year validity, Passport Seva's Police Verification FAQ says this route is on a pre-PV basis. G.S.R. 516(E)'s Schedule IV note speaks of minors below 18, while G.S.R. 820(E)'s Rule 12(1A) addresses children below 15; their interaction with the booklet's 15–18 full-validity option is unresolved. Confirm the validity route and the current advisor's document list with the Passport Office. This engine does not infer the mandatory set for this branch.",
+    "post_pv": "The booklet says that if either parent does not hold a valid passport, police verification applies. Its minor row lists document 41 only if post-police verification is required. The Passport Office decides the verification mode; confirm whether document 41 applies.",
+    "common_partial": "Partial coverage: this handles only the ordinary domestic Normal fresh-minor branch. It does not decide police-verification mode or document acceptance. Check the current official advisor and original-document qualifiers.",
+    "adoption_route": "Confirm whether this is the selected Passport Seva adoption route for children adopted by Indian parents or by foreign parents. These routes have different documents and source coverage.",
+    "adoption_consent": "The tested adopted-by-Indian-parents branch assumes both parents consent. The booklet lists Annexure C or D depending on the consent situation, but this engine does not resolve the adoption-specific non-consent route. Confirm the exact case in the current Document Advisor and with the jurisdictional Passport Office.",
+    "adoption_foreign_conflict": "The selected Passport Seva foreign-parent adoption result conflicts with booklet Table 2 B.7. PatraPilot will not combine the two document lists or infer that an omitted item is waived. Ask the jurisdictional Passport Office which route and evidence apply.",
+    "adoption_passport_status": "Confirm whether either adoptive parent holds a valid passport with the spouse name endorsed. Booklet B.6 lists document 24 if any with that endorsement; this conditional item is separate from address proof and does not set the police-verification mode.",
+    "adoption_partial": "Partial coverage: this supports only the selected Normal Fresh minor branch adopted by Indian parents when both adoptive parents consent. It does not validate adoption, document authenticity or police-verification mode. The foreign-parent route and other consent/family combinations remain unresolved."
   },
   "groups": {
     "parent_address": {
@@ -60,25 +78,149 @@
       "when": {
         "application_type": "fresh",
         "scheme": "normal",
-        "age": {"lt": 18}
+        "age": {
+          "lt": 18
+        }
       },
       "operator": "any",
       "minimum": 1,
-      "source_ids": ["GOV-02", "GOV-06"],
+      "source_ids": [
+        "GOV-02",
+        "GOV-06"
+      ],
       "note": "For a minor, use an applicable present-address proof in a parent's name showing the address on the application. The booklet specifically lists a parent's passport copy for a minor; Passport Seva's current address list and its document-specific conditions still apply. Parent-child relationship and original-document acceptance require manual review.",
       "options": [
         {
           "type": "parent_passport",
           "label": "Parent's passport copy (first and last pages)",
           "qualifier": "The booklet lists this as minor address-proof document 1. Confirm that it shows the present application address and that the parent-child relationship and any applicable spouse-name endorsement are evidenced.",
-          "match_fields": ["present_address"],
+          "match_fields": [
+            "present_address"
+          ],
           "manual_review": true
         },
         {
           "type": "other",
           "label": "Another accepted present-address proof in a parent's name",
           "qualifier": "Use an applicable document from Passport Seva's current Proof of Address list. Confirm the parent's name, same present address, parent-child relationship and the exact row qualifiers manually.",
-          "match_fields": ["present_address"],
+          "match_fields": [
+            "present_address"
+          ],
+          "manual_review": true
+        }
+      ]
+    },
+    "adoption_parent_address": {
+      "id": "minor-adoption-present-address",
+      "purpose": "present_address",
+      "label": "Present-address proof in an adopter parent’s name",
+      "when": {
+        "application_type": "fresh",
+        "scheme": "normal",
+        "age": {"lt": 18},
+        "minor_situation": "adopted",
+        "minor_adoption_route": "adopted by indian parents"
+      },
+      "operator": "any",
+      "minimum": 1,
+      "source_ids": ["GOV-02", "GOV-06"],
+      "note": "Booklet Table 2 B.6 specifies document 1 in the adopter parents’ name. Use an applicable current present-address document for the address on the application; the relationship, address, original and copy conditions require manual review.",
+      "options": [
+        {
+          "type": "parent_passport",
+          "label": "Adopter parent’s passport showing the present address",
+          "qualifier": "Booklet document 1 is in the adopter parents’ name. Confirm the current address and parent-child relationship manually. Document 24 is a separate conditional row when a parent passport exists with spouse name endorsed.",
+          "match_fields": [],
+          "manual_review": true
+        },
+        {
+          "type": "other",
+          "label": "Another accepted present-address proof in an adopter parent’s name",
+          "qualifier": "Use an applicable document from the current Passport Seva Proof of Address list. Confirm the address, relationship and exact row qualifiers manually.",
+          "match_fields": [],
+          "manual_review": true
+        }
+      ]
+    },
+    "adoption_annexure_d": {
+      "id": "minor-adoption-annexure-d-both-parents",
+      "purpose": "minor_consent",
+      "label": "Minor particulars declaration signed by both adoptive parents (Annexure D)",
+      "when": {
+        "application_type": "fresh",
+        "scheme": "normal",
+        "age": {"lt": 18},
+        "minor_situation": "adopted",
+        "minor_adoption_route": "adopted by indian parents",
+        "minor_parental_consent": "both parents consent"
+      },
+      "operator": "all",
+      "source_ids": ["GOV-02", "GOV-03", "GOV-10", "GOV-22"],
+      "note": "The selected Fresh Advisor route for a minor adopted by Indian parents showed Annexure D; GOV-02 B.6 specifies Annexure C or D according to consent. This item is limited to the selected both-parent-consent route.",
+      "options": [
+        {
+          "type": "annexure_d",
+          "label": "Declaration affirming the minor’s particulars, signed by both parents (Annexure D)",
+          "qualifier": "Confirm that both adoptive parents consent, use the current Annexure D, and check signatures and originals with the applicable Passport Office.",
+          "match_fields": [],
+          "manual_review": true
+        }
+      ]
+    },
+    "adoption_evidence": {
+      "id": "minor-adoption-evidence-indian-parents",
+      "purpose": "minor_adoption",
+      "label": "Adoption evidence (one source-listed option)",
+      "when": {
+        "application_type": "fresh",
+        "scheme": "normal",
+        "age": {"lt": 18},
+        "minor_situation": "adopted",
+        "minor_adoption_route": "adopted by indian parents"
+      },
+      "operator": "any",
+      "minimum": 1,
+      "source_ids": ["GOV-02", "GOV-03"],
+      "note": "GOV-02 Table 2 B.6 lists document 20 or 54. The selected GOV-03 result showed the two options below with an “Or” separator. Their legal sufficiency and authenticity are not assessed by PatraPilot.",
+      "options": [
+        {
+          "type": "adoption_deed",
+          "label": "Valid adoption deed with the child’s photo, duly attested by the Court (document 20)",
+          "qualifier": "GOV-02 Table 3 document 20 adds that, for Christians, Muslims and Parsis, a court decree/order granting adoption/guardianship and allowing the child to be taken out of the Country is specified. Confirm how the source wording applies to the actual case; this is not a legal-validity determination.",
+          "match_fields": [],
+          "manual_review": true
+        },
+        {
+          "type": "adoption_declaration",
+          "label": "Plain-paper declaration confirming adoption (document 54)",
+          "qualifier": "Use the source-listed declaration route only for the selected Normal Fresh adoption branch. The Passport Office determines document acceptance.",
+          "match_fields": [],
+          "manual_review": true
+        }
+      ]
+    },
+    "adoption_parent_passport": {
+      "id": "minor-adoption-parent-passport-document-24",
+      "purpose": "parent_passport",
+      "label": "Parent passport copy with spouse name endorsed (document 24, if any)",
+      "when": {
+        "application_type": "fresh",
+        "scheme": "normal",
+        "age": {"lt": 18},
+        "minor_situation": "adopted",
+        "minor_adoption_route": "adopted by indian parents",
+        "minor_parent_passport_status": "at least one parent has a valid passport with spouse name endorsed"
+      },
+      "operator": "any",
+      "minimum": 1,
+      "source_ids": ["GOV-02", "GOV-03"],
+      "note": "The booklet says document 24 applies if any, with the spouse name endorsed. This conditional row is not a universal requirement, does not replace document 1 (adopter-parent address proof), and does not determine police-verification mode.",
+      "options": [
+        {
+          "type": "parent_passport",
+          "label": "Attested photocopy of either or both adoptive parents’ valid passport(s)",
+          "qualifier": "Booklet document 24. Check the spouse-name endorsement and copies against the original; manual review is required.",
+          "match_fields": [],
           "manual_review": true
         }
       ]
@@ -90,12 +232,17 @@
       "when": {
         "application_type": "fresh",
         "scheme": "normal",
-        "age": {"lt": 18},
+        "age": {
+          "lt": 18
+        },
         "minor_situation": "ordinary",
         "minor_parental_consent": "both parents consent"
       },
       "operator": "all",
-      "source_ids": ["GOV-02", "GOV-10"],
+      "source_ids": [
+        "GOV-02",
+        "GOV-10"
+      ],
       "note": "For the ordinary branch where both parents consent, the booklet's minor table lists document 47, Annexure D, signed by both parents. Other family or guardian situations have separate rows.",
       "options": [
         {
@@ -114,12 +261,17 @@
       "when": {
         "application_type": "fresh",
         "scheme": "normal",
-        "age": {"lt": 18},
+        "age": {
+          "lt": 18
+        },
         "minor_situation": "ordinary",
         "minor_parental_consent": "one parent did not consent"
       },
       "operator": "all",
-      "source_ids": ["GOV-02", "GOV-10"],
+      "source_ids": [
+        "GOV-02",
+        "GOV-10"
+      ],
       "note": "This branch is limited to the booklet's explicit 'one parent not given consent' condition for document 46, Annexure C. It is not a universal form for divorce, separation, a deceased parent, out-of-wedlock birth, adoption, surrogacy or guardianship.",
       "options": [
         {
@@ -138,18 +290,57 @@
       "when": {
         "application_type": "fresh",
         "scheme": "normal",
-        "age": {"lt": 18},
-        "minor_parent_passport_status": "one or both valid with spouse name endorsed"
+        "age": {
+          "lt": 18
+        },
+        "minor_parent_passport_status": "at least one parent has a valid passport with spouse name endorsed"
       },
       "operator": "any",
       "minimum": 1,
-      "source_ids": ["GOV-02"],
-      "note": "The booklet's common minor row refers to document 24 if either parent has a valid passport with spouse name endorsed. The original passport's details and required copies must be checked manually.",
+      "source_ids": [
+        "GOV-02"
+      ],
+      "note": "The booklet lists document 24 where either parent has a valid passport with spouse name endorsed. The original passport and applicable copies must be checked manually; the Passport Office decides the police-verification mode.",
       "options": [
         {
           "type": "parent_passport",
           "label": "Attested copy of either parent's valid passport",
-          "qualifier": "Booklet document 24; the applicable minor row specifies a valid parent passport with spouse name endorsed. Confirm the pages and endorsement against the original.",
+          "qualifier": "Booklet document 24. The applicable row specifies a valid parent passport with spouse name endorsed. Confirm the passport details, endorsement and required copies against the original.",
+          "match_fields": [],
+          "manual_review": true
+        }
+      ]
+    },
+    "parent_passport_spouse_name": {
+      "id": "minor-parent-passport-spouse-name-evidence",
+      "purpose": "parent_passport",
+      "label": "Parent passport without spouse-name endorsement: supporting record",
+      "when": {
+        "application_type": "fresh",
+        "scheme": "normal",
+        "age": {
+          "lt": 18
+        },
+        "minor_parent_passport_status": "a parent has a valid passport but spouse name is not endorsed"
+      },
+      "operator": "any",
+      "minimum": 1,
+      "source_ids": [
+        "GOV-02"
+      ],
+      "note": "The current booklet says that if a parent has a valid passport but the spouse name is not endorsed, the parent should get the name added to the passport or furnish the marriage certificate. These are source-listed options; the Passport Office decides the applicable route and acceptance.",
+      "options": [
+        {
+          "type": "parent_passport",
+          "label": "Parent passport with the spouse name endorsed",
+          "qualifier": "The booklet describes adding the spouse name through passport reissue. Bring the valid original and the copies required for this case; confirm the exact process with Passport Seva.",
+          "match_fields": [],
+          "manual_review": true
+        },
+        {
+          "type": "marriage_certificate",
+          "label": "Parents’ marriage certificate",
+          "qualifier": "The booklet lists a marriage certificate when a valid parent passport lacks the spouse-name endorsement. Confirm the applicable issuing-authority, original and copy conditions with the PSK/RPO.",
           "match_fields": [],
           "manual_review": true
         }

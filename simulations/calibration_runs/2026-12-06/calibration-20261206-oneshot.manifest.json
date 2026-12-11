@@ -1,0 +1,43 @@
+{
+  "run_id": "calibration-20261206-oneshot",
+  "phase": "calibration",
+  "status": "complete",
+  "started_at": "2026-12-06T06:32:30+00:00",
+  "synthetic_only": true,
+  "provider_mode": "deterministic",
+  "experiment_mode": "unconfigured",
+  "case_bank_file": "case_bank_v1.json",
+  "case_bank_version": "1.3",
+  "case_bank_sha256": "4dc2c235608f3f20718bab195e2d82d3283a5a1df3d58dc5743cdd77ae10444a",
+  "rubric_version": "rubric-v1",
+  "rubric_status": "frozen",
+  "rubric_sha256": "34230452ae825046d9355b2b16cb3ead8bf85c318656f56d51a599ea60260c4b",
+  "backend_source_sha256": "8b13dfeff97a07c701fbf2badaff325b06be7aef7902e30ba0378fd64fbd587d",
+  "expected_model": null,
+  "provider_model_pairs": [
+    {
+      "provider_mode": "deterministic",
+      "model": null
+    }
+  ],
+  "model_configuration_valid": null,
+  "knowledge_version": "2026-12-06.3",
+  "selected_cases": 31,
+  "completed_cases": 31,
+  "unprocessed_sessions": 0,
+  "valid_sessions": 31,
+  "exposed_sessions": 0,
+  "eligible_sessions": 0,
+  "invalid_sessions": 0,
+  "invalid_sessions_by_arm": {},
+  "invalid_sessions_without_exposed_arm": 0,
+  "exposed_sessions_by_arm": {},
+  "api_errors": 0,
+  "interrupted": false,
+  "scores_recorded": false,
+  "flagsmith_success_events_emitted": false,
+  "finished_at": "2026-12-06T06:32:54+00:00",
+  "protocol_deviation_reasons": [],
+  "assignment_map_sha256": "441a9b6ef1100d932c2c4e25d38a723d450d691a538279696ec9cd7568c08c1f",
+  "blind_response_packet_sha256": "e8254c5c2d70f41bb9b9e4d833052711a70abe4215950f77c8e3cab28f4a03ed"
+}

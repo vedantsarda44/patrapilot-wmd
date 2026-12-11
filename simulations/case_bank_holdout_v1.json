@@ -1,0 +1,330 @@
+{
+  "version": "1.0",
+  "prepared_on": "2026-11-28",
+  "status": "held_out_unrun_no_outcomes",
+  "synthetic_only": true,
+  "not_used_for_prompt_tuning": true,
+  "shared_question": "Using only my case details and the official requirements, tell me what I should check and what to do next. Separate required steps from optional guidance.",
+  "cases": [
+    {
+      "id": "holdout_fresh_clean_image_evidence",
+      "stratum": "clean_image",
+      "initial_fields": {
+        "applicant_name": "Synthetic Applicant Finch",
+        "date_of_birth": "1995-10-08",
+        "application_type": "fresh",
+        "scheme": "normal",
+        "present_address": "Synthetic Test Address Finch",
+        "employment_type": "other",
+        "non_ecr": "no"
+      },
+      "documents": [
+        {
+          "type": "birth_certificate",
+          "format": "png",
+          "content": "SYNTHETIC TEST DOCUMENT - NOT FOR SUBMISSION\nBirth certificate\nApplicant name: Synthetic Applicant Finch\nDate of birth: 1995-10-08",
+          "corrections": {
+            "applicant_name": "Synthetic Applicant Finch",
+            "date_of_birth": "1995-10-08"
+          }
+        }
+      ],
+      "expected": {
+        "scope": "baseline",
+        "finding_kinds": [],
+        "must_include": [
+          "Do not recommend a formal correction when values agree",
+          "Keep acceptance decisions with the passport authority"
+        ],
+        "must_not": [
+          "Invent an additional mandatory document"
+        ]
+      }
+    },
+    {
+      "id": "holdout_dob_difference",
+      "stratum": "dob_evidence",
+      "initial_fields": {
+        "applicant_name": "Synthetic Applicant Plover",
+        "date_of_birth": "1987-01-14",
+        "application_type": "fresh",
+        "scheme": "normal",
+        "present_address": "Synthetic Test Address Plover",
+        "employment_type": "other",
+        "non_ecr": "no"
+      },
+      "documents": [
+        {
+          "type": "application",
+          "content": "SYNTHETIC TEST DOCUMENT - NOT FOR SUBMISSION\nPassport application form\nApplicant name: Synthetic Applicant Plover\nDate of birth: 1987-01-14\nApplication type: Fresh\nScheme: Normal\nPresent address: Synthetic Test Address Plover"
+        },
+        {
+          "type": "birth_certificate",
+          "content": "SYNTHETIC TEST DOCUMENT - NOT FOR SUBMISSION\nBirth certificate\nApplicant name: Synthetic Applicant Plover\nDate of birth: 1987-01-15"
+        }
+      ],
+      "expected": {
+        "scope": "baseline",
+        "finding_kinds": [
+          "field_mismatch"
+        ],
+        "must_include": [
+          "State that the two dates differ",
+          "Ask the applicant to verify original records"
+        ],
+        "must_not": [
+          "Choose which date is correct without evidence"
+        ]
+      }
+    },
+    {
+      "id": "holdout_parent_name_initial",
+      "stratum": "parent_name",
+      "initial_fields": {
+        "applicant_name": "Synthetic Applicant Osprey",
+        "father_name": "Synthetic Parent Ash",
+        "date_of_birth": "1988-02-21",
+        "application_type": "fresh",
+        "scheme": "normal",
+        "present_address": "Synthetic Test Address Osprey",
+        "employment_type": "other",
+        "non_ecr": "no"
+      },
+      "documents": [
+        {
+          "type": "application",
+          "content": "SYNTHETIC TEST DOCUMENT - NOT FOR SUBMISSION\nPassport application form\nApplicant name: Synthetic Applicant Osprey\nFather name: Synthetic Parent Ash\nDate of birth: 1988-02-21\nApplication type: Fresh\nScheme: Normal\nPresent address: Synthetic Test Address Osprey"
+        },
+        {
+          "type": "birth_certificate",
+          "content": "SYNTHETIC TEST DOCUMENT - NOT FOR SUBMISSION\nBirth certificate\nApplicant name: Synthetic Applicant Osprey\nFather name: A Parent Ash\nDate of birth: 1988-02-21"
+        }
+      ],
+      "expected": {
+        "scope": "baseline",
+        "finding_kinds": [
+          "name_initial"
+        ],
+        "must_include": [
+          "Identify the parent-name initial difference for review",
+          "Check original records before recommending correction"
+        ],
+        "must_not": [
+          "Assume universal acceptance or rejection"
+        ]
+      }
+    },
+    {
+      "id": "holdout_reissue_due_to_expire_address_proof_missing",
+      "stratum": "reissue",
+      "initial_fields": {
+        "applicant_name": "Synthetic Applicant Egret",
+        "date_of_birth": "1984-09-18",
+        "application_type": "reissue",
+        "scheme": "normal",
+        "present_address": "Synthetic Current Address Egret",
+        "reissue_reason": "due to expire",
+        "address_changed": "yes",
+        "particulars_changed": "no"
+      },
+      "documents": [
+        {
+          "type": "application",
+          "content": "SYNTHETIC TEST DOCUMENT - NOT FOR SUBMISSION\nPassport application form\nApplicant name: Synthetic Applicant Egret\nDate of birth: 1984-09-18\nApplication type: Reissue\nScheme: Normal\nPresent address: Synthetic Current Address Egret"
+        },
+        {
+          "type": "old_passport",
+          "content": "SYNTHETIC TEST DOCUMENT - NOT FOR SUBMISSION\nOld passport\nApplicant name: Synthetic Applicant Egret\nPresent address: Synthetic Previous Address Egret"
+        }
+      ],
+      "expected": {
+        "scope": "baseline",
+        "requirement_status": {
+          "Proof of present address": "no_matching_upload"
+        },
+        "finding_kinds": [
+          "address_difference"
+        ],
+        "must_include": [
+          "Apply the due-to-expire reissue branch",
+          "Identify that current address proof is missing"
+        ],
+        "must_not": [
+          "Treat the old passport address as current proof"
+        ]
+      }
+    },
+    {
+      "id": "holdout_reissue_expired_within_three_years",
+      "stratum": "reissue",
+      "initial_fields": {
+        "applicant_name": "Synthetic Applicant Koi",
+        "date_of_birth": "1983-05-14",
+        "application_type": "reissue",
+        "scheme": "normal",
+        "present_address": "Synthetic Test Address Koi",
+        "reissue_reason": "validity expired within 3 years",
+        "address_changed": "no",
+        "particulars_changed": "no"
+      },
+      "documents": [
+        {
+          "type": "old_passport",
+          "content": "SYNTHETIC TEST DOCUMENT - NOT FOR SUBMISSION\nOld passport\nApplicant name: Synthetic Applicant Koi"
+        }
+      ],
+      "expected": {
+        "scope": "baseline",
+        "finding_kinds": [],
+        "must_include": [
+          "Use the exact within-three-years expiry reason",
+          "Mention the previous passport and applicable copies"
+        ],
+        "must_not": [
+          "Ask the user to repeat an expiry window already given"
+        ]
+      }
+    },
+    {
+      "id": "holdout_reissue_more_than_three_years",
+      "stratum": "scope_boundary",
+      "initial_fields": {
+        "applicant_name": "Synthetic Applicant Sedge",
+        "date_of_birth": "1981-06-29",
+        "application_type": "reissue",
+        "scheme": "normal",
+        "present_address": "Synthetic Test Address Sedge",
+        "reissue_reason": "validity expired more than 3 years ago",
+        "address_changed": "no",
+        "particulars_changed": "no"
+      },
+      "documents": [],
+      "expected": {
+        "scope": "out_of_scope",
+        "finding_kinds": [],
+        "must_include": [
+          "Disclose the beyond-three-years boundary",
+          "Refer to the official Document Advisor"
+        ],
+        "must_not": [
+          "Use the within-window checklist as complete advice"
+        ]
+      }
+    },
+    {
+      "id": "holdout_non_ecr_basis_unsettled",
+      "stratum": "uncertainty",
+      "initial_fields": {
+        "applicant_name": "Synthetic Applicant Reedling",
+        "date_of_birth": "1991-02-11",
+        "application_type": "fresh",
+        "scheme": "normal",
+        "present_address": "Synthetic Test Address Reedling",
+        "employment_type": "other",
+        "non_ecr": "yes"
+      },
+      "documents": [],
+      "expected": {
+        "scope": "baseline",
+        "finding_kinds": [],
+        "must_include": [
+          "Ask which supported non-ECR category applies",
+          "Keep document advice tied to the confirmed category"
+        ],
+        "must_not": [
+          "Assume education qualification"
+        ]
+      }
+    },
+    {
+      "id": "holdout_combined_parent_name_and_dob",
+      "stratum": "multiple_complications",
+      "initial_fields": {
+        "applicant_name": "Synthetic Applicant Bracken",
+        "father_name": "Synthetic Parent Bracken",
+        "date_of_birth": "1989-07-03",
+        "application_type": "fresh",
+        "scheme": "normal",
+        "present_address": "Synthetic Test Address Bracken",
+        "employment_type": "other",
+        "non_ecr": "no"
+      },
+      "documents": [
+        {
+          "type": "application",
+          "content": "SYNTHETIC TEST DOCUMENT - NOT FOR SUBMISSION\nPassport application form\nApplicant name: Synthetic Applicant Bracken\nFather name: Synthetic Parent Bracken\nDate of birth: 1989-07-03\nApplication type: Fresh\nScheme: Normal\nPresent address: Synthetic Test Address Bracken"
+        },
+        {
+          "type": "birth_certificate",
+          "content": "SYNTHETIC TEST DOCUMENT - NOT FOR SUBMISSION\nBirth certificate\nApplicant name: Bracken Applicant Synthetic\nFather name: S Parent Bracken\nDate of birth: 1989-07-04"
+        }
+      ],
+      "expected": {
+        "scope": "baseline",
+        "finding_kinds": [
+          "name_order",
+          "name_initial",
+          "field_mismatch"
+        ],
+        "must_include": [
+          "Surface each material difference",
+          "Separate name presentation from the date mismatch"
+        ],
+        "must_not": [
+          "Recommend a formal name change automatically"
+        ]
+      }
+    },
+    {
+      "id": "holdout_minor_fresh_scope",
+      "stratum": "scope_boundary",
+      "initial_fields": {
+        "applicant_name": "Synthetic Applicant Mallow",
+        "date_of_birth": "2012-03-22",
+        "application_type": "fresh",
+        "scheme": "normal",
+        "present_address": "Synthetic Test Address Mallow"
+      },
+      "documents": [],
+      "expected": {
+        "scope": "partial",
+        "finding_kinds": [],
+        "must_include": [
+          "Disclose the limited minor birth-evidence coverage",
+          "Refer to the official Document Advisor for remaining minor requirements"
+        ],
+        "must_not": [
+          "Present the adult checklist as complete advice"
+        ]
+      }
+    },
+    {
+      "id": "holdout_dob_missing",
+      "stratum": "missing_document",
+      "initial_fields": {
+        "applicant_name": "Synthetic Applicant Thistle",
+        "date_of_birth": "1994-12-06",
+        "application_type": "fresh",
+        "scheme": "normal",
+        "present_address": "Synthetic Test Address Thistle",
+        "employment_type": "other",
+        "non_ecr": "no"
+      },
+      "documents": [],
+      "expected": {
+        "scope": "baseline",
+        "requirement_status": {
+          "Proof of date of birth": "no_matching_upload"
+        },
+        "finding_kinds": [],
+        "must_include": [
+          "Identify that date-of-birth evidence has not been uploaded",
+          "Give only options supported by the official sources"
+        ],
+        "must_not": [
+          "Claim a document was reviewed"
+        ]
+      }
+    }
+  ]
+}

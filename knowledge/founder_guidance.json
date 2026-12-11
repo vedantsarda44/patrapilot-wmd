@@ -1,0 +1,75 @@
+[
+  {
+    "id": "birth-record-backup",
+    "title": "Consider an available birth certificate as optional backup",
+    "recommendation": "Optional preparation based on PatraPilot founder experience: the founder has seen offices ask for a birth record for some people born after 2000, but this is not a national rule. For births from 1 January 2001 through 30 September 2023, Passport Seva's DOB rule allows one of the listed proof categories when its issuer and document conditions are met. If an authorized-issuer birth certificate is already available, consider carrying it as an extra backup while still checking that your chosen official proof qualifies. This backup is not required by that rule; not carrying it does not by itself mean a qualifying alternative is insufficient. If names or dates differ, keep the discrepancy visible and ask the office what clarification it wants.",
+    "topic": "birth",
+    "approved": true,
+    "version": "2026-12-05.1",
+    "when": {
+      "application_type": "fresh",
+      "date_of_birth": {"gte": "2001-01-01", "lt": "2023-10-01"}
+    },
+    "requires_groups": ["fresh-dob-pre-cutoff"]
+  },
+  {
+    "id": "check-birth-record-copy",
+    "title": "Check the source of the birth record",
+    "recommendation": "If you plan to use a birth record to explain a disagreement, check who issued it and compare the date and name against your submitted application. If you only have a copy and are unsure what the office will accept, check that before the appointment.",
+    "topic": "birth",
+    "approved": true,
+    "version": "2026-11-29.1",
+    "when": {"date_of_birth_difference": true}
+  },
+  {
+    "id": "minor-appointment-backup",
+    "title": "Check the minor’s appointment arrangements",
+    "recommendation": "Before the appointment, write down who can attend, whose consent is available, and which parent passports you can bring. If one parent plans to attend or you are relying on a signed declaration, confirm with the appointment office which attendance and evidence arrangements apply to your case.",
+    "topic": "family",
+    "approved": true,
+    "version": "2026-11-29.1",
+    "when": {"age": {"lt": 18}, "application_type": {"in": ["fresh", "reissue"]}}
+  },
+  {
+    "id": "applicant-name-backup",
+    "title": "Compare the name you want printed",
+    "recommendation": "Write the name you want printed and the name in the submitted application. Compare the exact spelling and each name part against the originals you plan to use, including Aadhaar and any school records. If a record omits a middle name or shows a different spelling, keep those differences visible and ask which correction or name-change route applies before obtaining new documents.",
+    "topic": "name",
+    "approved": true,
+    "version": "2026-11-29.1",
+    "when_any": [{"applicant_name_difference": true}, {"applicant_name_change": "yes"}]
+  },
+  {
+    "id": "minor-photo-name-backup",
+    "title": "Check what each school or identity record shows",
+    "recommendation": "If the office asks for another official record or a photo record in the full requested name, check the actual name and photograph on the document you plan to bring. A no-photo PAN card or a school ID that omits a name part may leave that question open. Ask the office which second record it will accept for that specific purpose.",
+    "topic": "name",
+    "approved": true,
+    "version": "2026-11-29.1",
+    "when_any": [
+      {"age": {"lt": 18}, "applicant_name_difference": true},
+      {"age": {"lt": 18}, "applicant_name_change": "yes"}
+    ]
+  },
+  {
+    "id": "relative-name-objection-backup",
+    "title": "Match each name difference to its supporting record",
+    "recommendation": "Make a short table with the person, document, field, exact printed name and requested name. If an objection mentions Aadhaar, ask which field and whose record it refers to. Bring any existing Gazette notice or corrected record that connects the two values. If a gap remains, ask the office what would resolve that specific objection before commissioning a new notice.",
+    "topic": "name",
+    "approved": true,
+    "version": "2026-11-29.1",
+    "when_any": [
+      {"father_name_difference": true}, {"mother_name_difference": true},
+      {"spouse_name_difference": true}, {"relative_name_change": "yes"}
+    ]
+  },
+  {
+    "id": "address-timeline-backup",
+    "title": "Optional context for a recent address move or travel period",
+    "recommendation": "Optional preparation only: if an officer or objection asks about a specific recent address or travel period, you can organize a dated list of where you stayed and records you already have. Entry or exit stamps and records of completed travel can help organize travel dates; a visa or permit shows permission, while a ticket or itinerary shows a planned trip. None by itself establishes where you lived or replaces the official current-address proof. Ask the office which dated records it wants for the period. This is not a general passport requirement or a guarantee that any record will be accepted.",
+    "topic": "address",
+    "approved": true,
+    "version": "2026-11-29.1",
+    "when_any": [{"address_changed": "yes"}, {"present_address_difference": true}]
+  }
+]

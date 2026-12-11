@@ -1,0 +1,83 @@
+{
+  "version": "2026-12-05.1",
+  "tatkaal_route_conflict": {
+    "title": "Tatkaal name change needs Passport Office confirmation",
+    "text": "The current Passport Seva Tatkaal page broadly lists any name change as ineligible, and the Passport Manual also lists change in name among exclusions. The instruction booklet has more specific rows: some name-related categories include Tatkaal document columns while others explicitly exclude it. These sources do not resolve every case consistently. PatraPilot cannot confirm Tatkaal eligibility or show a Tatkaal name-change checklist for this case. Tell the jurisdictional Passport Office whose name is changing and which name parts differ, and confirm the current route before booking or relying on Tatkaal.",
+    "source_ids": ["GOV-02", "GOV-05", "GOV-20"]
+  },
+  "tatkaal_route_excluded": {
+    "title": "Tatkaal is excluded for this name-change row",
+    "text": "The specific booklet row selected for this case explicitly says it cannot use Tatkaal. The current Passport Seva Tatkaal page also broadly lists any name change as ineligible, and the Passport Manual includes change in name among exclusions. These sources align on excluding this row from Tatkaal. Do not rely on a Tatkaal checklist for this case; confirm the Normal route and current process with the Passport Office.",
+    "source_ids": ["GOV-02", "GOV-05", "GOV-20"]
+  },
+  "fresh_minor": {
+    "title": "Fresh minor name change needs individual review",
+    "text": "The ordinary Fresh minor checklist does not resolve the separate name-change evidence for this child's facts. Keep the verified minor requirements visible, but do not treat them as a complete name-change packet. Compare the exact name requested on the form with each child's record and ask the Passport Seva advisor or appointment office which name-change row and evidence apply. A parent's name change is a different person and must not be merged with the child's name.",
+    "source_ids": ["GOV-02", "GOV-03"]
+  },
+  "fresh_unclassified": {
+    "title": "Choose the Fresh name-change row",
+    "text": "The Fresh passport booklet separates A.12, 'Change in name', from A.13, 'Change/addition in surname due to marriage'. A.12 lists documents 1 in the new name, 2 in the old name, document 3 if eligible for Non-ECR (documents in the old name are allowed), document 13, and document 55. A.13 lists documents 1 and 2, document 3 if eligible for Non-ECR, document 41 if post-police verification applies, and document 14 or 56. Document 13 is two local newspaper clippings or the concerned State Government Gazette notification; document 55 is at least two public/school records issued in the desired/applied changed name. Document 14 is an attested marriage certificate issued by the Registrar of Marriage; document 56 is the joint photo declaration signed by both spouses (Annexure J). The compact Fresh advisor result tested by PatraPilot did not list name-change evidence; that omission is not a waiver. Identify which row matches the requested change and check each document's role and name. The Passport Office decides acceptance.",
+    "source_ids": ["GOV-02", "GOV-03"]
+  },
+  "fresh_general": {
+    "title": "Fresh application · A.12 Change in name",
+    "text": "For Fresh row A.12, the booklet lists document 1 showing the new name, document 2 showing the old name, document 3 if the applicant is eligible for Non-ECR (documents in the old name are allowed), document 13, and document 55. Document 13 is two local newspaper clippings or a Gazette notification of the concerned State Government. Document 55 is at least two public/school documents issued in the desired/applied changed name. The row says this case cannot apply under Tatkaal. The compact Fresh advisor result tested by PatraPilot did not list these separate name-change items; its omission is not a waiver. Check the issuer, exact names, originals and each document's role with the official source. The Passport Office decides acceptance.",
+    "source_ids": ["GOV-02", "GOV-03"]
+  },
+  "fresh_marriage_surname": {
+    "title": "Fresh application · A.13 surname change/addition due to marriage",
+    "text": "For Fresh row A.13, the booklet lists documents 1 and 2, document 3 if eligible for Non-ECR, document 41 if post-police verification applies, and document 14 or 56. Document 14 is an attested marriage certificate issued by the Registrar of Marriage; document 56 is the joint photo declaration signed by both spouses (Annexure J). The row has a Tatkaal document column, but the current Tatkaal page and Passport Manual state a broader name-change exclusion; PatraPilot cannot confirm Tatkaal eligibility. The compact Fresh advisor result tested by PatraPilot did not list separate name-change evidence; that omission is not a waiver. Confirm the precise route and document acceptance with the Passport Office.",
+    "source_ids": ["GOV-02", "GOV-03", "GOV-05", "GOV-20"]
+  },
+  "reissue_unclassified": {
+    "title": "Choose the Reissue name-change row",
+    "text": "The reissue booklet has separate rows for a woman's name/surname change due to marriage (E.1), divorce or separation (E.2), remarriage (E.3), a limited phonetic spelling discrepancy (E.4), a major name change (E.5), a government/public-sector/statutory employee's name change (E.6), addition of a spouse name (E.13), and a parent-name change (E.14). These rows are not interchangeable. Tell PatraPilot which person and name parts are changing and which description fits, or confirm the row with the Passport Seva advisor. The current Tatkaal page broadly excludes name changes and the Passport Manual also lists them; booklet rows have differing Tatkaal columns, so eligibility must be confirmed with the Passport Office.",
+    "source_ids": ["GOV-02", "GOV-04", "GOV-05", "GOV-20"]
+  },
+  "reissue_marriage": {
+    "title": "Reissue · E.1 name/surname change due to marriage",
+    "text": "For booklet row E.1 (a woman applying to change name/surname in an existing passport due to marriage), the listed documents are old passport document 5 and document 14 or 56. Document 14 is an attested marriage certificate issued by the Registrar of Marriage; document 56 is the joint photo declaration signed by both spouses (Annexure J). The row includes a Tatkaal column, but the current Tatkaal page and Passport Manual give a broader name-change exclusion. PatraPilot cannot confirm Tatkaal eligibility. This is the booklet's stated row; confirm that it fits the applicant's facts and check acceptance with the Passport Office.",
+    "source_ids": ["GOV-02", "GOV-04", "GOV-05", "GOV-20"]
+  },
+  "reissue_divorce": {
+    "title": "Reissue · E.2 divorce/separation name change or spouse deletion",
+    "text": "For booklet row E.2, the listed documents are old passport document 5 and, if divorced, document 57 (divorce order/decree). The row also covers separated applicants applying for a name change or deletion of the spouse's name. Confirm the correct facts and document acceptance with the Passport Office. The Tatkaal page and Manual state a broad name-change exclusion, so PatraPilot cannot confirm Tatkaal eligibility from the booklet row.",
+    "source_ids": ["GOV-02", "GOV-04", "GOV-05", "GOV-20"]
+  },
+  "reissue_remarriage": {
+    "title": "Reissue · E.3 remarried applicant",
+    "text": "For booklet row E.3, the listed documents are old passport document 5; document 14 or 56; and document 25 or 33 as applicable for the first spouse. Document 25 is a death certificate; document 33 is a self-attested copy of a divorce certificate. The row includes a Tatkaal column, but the current Tatkaal page and Manual state a broader name-change exclusion. Confirm the applicable route and Tatkaal eligibility with the Passport Office.",
+    "source_ids": ["GOV-02", "GOV-04", "GOV-05", "GOV-20"]
+  },
+  "reissue_phonetic": {
+    "title": "Reissue · E.4 limited phonetic spelling discrepancy",
+    "text": "Booklet row E.4 is narrowly worded: a minor change in name where the spelling discrepancy between the passport and documents is phonetic and does not result in a total change of name. It lists old passport document 5. Do not use this row for a major or otherwise different name change. The row includes a Tatkaal column, but the current Tatkaal page and Manual state a broader name-change exclusion; confirm eligibility with the Passport Office.",
+    "source_ids": ["GOV-02", "GOV-04", "GOV-05", "GOV-20"]
+  },
+  "reissue_major": {
+    "title": "Reissue · E.5 major name change",
+    "text": "For booklet row E.5, a major name change requires old passport document 5, document 13, and document 55. Document 13 is two local newspaper clippings or a Gazette notification of the concerned State Government; document 55 is at least two public/school documents issued in the desired/applied changed name. The row explicitly says this case cannot apply under Tatkaal. Check the exact old and requested names and each issuer; the Passport Office decides acceptance.",
+    "source_ids": ["GOV-02", "GOV-04", "GOV-05", "GOV-20"]
+  },
+  "reissue_government_employee": {
+    "title": "Reissue · E.6 government/public-sector/statutory employee name change",
+    "text": "For booklet row E.6, the listed documents are old passport document 5, document 15 (Gazette notification changing the name in the applicant's department), and document 16 (fresh identity certificate in the changed name). The Tatkaal column lists the same documents, but the current Tatkaal page and Manual state a broader name-change exclusion. Confirm both the applicable employee row and Tatkaal eligibility with the Passport Office.",
+    "source_ids": ["GOV-02", "GOV-04", "GOV-05", "GOV-20"]
+  },
+  "reissue_spouse_addition": {
+    "title": "Reissue · E.13 addition of spouse name",
+    "text": "For booklet row E.13 (addition of spouse name), the listed documents are old passport document 5 and document 14 or 56. Document 14 is an attested marriage certificate issued by the Registrar of Marriage; document 56 is the joint photo declaration signed by both spouses (Annexure J). The row includes a Tatkaal column, but the current Tatkaal page and Manual state a broader name-change exclusion. Confirm the route and Tatkaal eligibility with the Passport Office.",
+    "source_ids": ["GOV-02", "GOV-04", "GOV-05", "GOV-20"]
+  },
+  "reissue_parent_name": {
+    "title": "Reissue · E.14 change of father/mother name",
+    "text": "For booklet row E.14 (change of father/mother name), the listed documents are old passport document 5 and document 6 (the parent's passport with the changed name, if available) or document 39 (proof such as service record, pension order or property documents showing the parent changed name) or document 40 (if the parent is deceased, proof that the parent changed the name during their lifetime). The row explicitly says this case cannot apply under Tatkaal. This is separate from changing the applicant's own name and from adding a spouse name. Confirm which person's record and name are involved; the Passport Office decides acceptance.",
+    "source_ids": ["GOV-02", "GOV-04", "GOV-05", "GOV-20"]
+  },
+  "reissue_relative_unclear": {
+    "title": "Clarify whose name is changing on the Reissue",
+    "text": "The booklet has separate rows for changing the applicant's own name, adding a spouse name, and changing a father/mother name. These routes use different evidence. Confirm whether the change concerns the applicant, a parent, or the spouse, and what name appears on the existing passport and supporting records. Do not assume a Gazette notice or affidavit is universally required. The Passport Office decides which row applies and accepts the evidence.",
+    "source_ids": ["GOV-02", "GOV-04"]
+  }
+}

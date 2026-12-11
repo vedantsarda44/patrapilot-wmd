@@ -1,0 +1,55 @@
+{
+  "report_version": "1.2",
+  "status": "passed",
+  "generated_at": "2026-12-04",
+  "scenario_today": "2026-12-03",
+  "knowledge_version": "2026-12-04.1",
+  "seed": 20261203,
+  "requested_cases": 10000,
+  "distinct_input_profiles": 10000,
+  "distinct_rule_profiles_excluding_identity": 10000,
+  "generation_attempts": 14715,
+  "evaluations_per_second": 2340.82,
+  "elapsed_seconds": 4.272,
+  "scope_counts": {
+    "baseline": 121,
+    "out_of_scope": 1286,
+    "partial": 8490,
+    "pending": 103
+  },
+  "requirement_group_occurrences": {
+    "adult-present-address": 163,
+    "expiry-old-passport": 164,
+    "expiry-retired-government": 18,
+    "fresh-dob-from-cutoff": 682,
+    "fresh-dob-pre-cutoff": 4753,
+    "fresh-government-employee": 27,
+    "fresh-non-ecr": 24,
+    "minor-annexure-c-one-parent-not-consenting": 18,
+    "minor-annexure-d-both-parents": 18,
+    "minor-parent-passport-copy": 12,
+    "minor-parent-passport-spouse-name-evidence": 12,
+    "minor-parent-present-address": 36,
+    "reissue-lost-damaged-annexure-f": 178,
+    "reissue-lost-damaged-date-of-birth": 178,
+    "reissue-lost-damaged-present-address": 178,
+    "reissue-lost-stolen-police-report": 178,
+    "short-validity-cause": 47,
+    "tatkaal-additional-documents": 5
+  },
+  "ordinary_minor_branch_cases": 950,
+  "ordinary_minor_branch_combinations": 180,
+  "tatkaal_screen_states": {
+    "clear": 270,
+    "positive_or_unsure": 2567
+  },
+  "registered_verified_sources": 23,
+  "failed_invariants": 0,
+  "failure_examples": [],
+  "source_registry_sha256": "319891e6a54cf7cc55baf75862ab3d17219ed113e7043af9fdbbc927515b1b31",
+  "known_limitations": [
+    "Synthetic rule-input combinations only; no uploaded files or OCR were evaluated.",
+    "A passing run means deterministic reports completed and selected invariants held; it is not a passport-approval accuracy rate.",
+    "The rule registry remains a prioritized partial slice and does not represent every Passport Seva or regional branch."
+  ]
+}

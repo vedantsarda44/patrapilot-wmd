@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { uploadNoticeFields } from "./uploadNotice.js";
 
 const SESSION_KEY = "patrapilot.case-session.v1";
 
@@ -30,6 +31,17 @@ function readStoredSession() {
 function errorMessage(error) {
   if (error instanceof Error && error.message) return error.message;
   return "Something went wrong. Please try again.";
+}
+
+export function restoredSessionErrorMessage(error) {
+  if (
+    error?.status === 404 &&
+    typeof error.message === "string" &&
+    /case|token/i.test(error.message)
+  ) {
+    return "This saved case is no longer available. Start a new case to continue.";
+  }
+  return errorMessage(error);
 }
 
 function isAbort(error, signal) {
@@ -301,12 +313,19 @@ export function useCase() {
   );
 
   const upload = useCallback(
-    (file, documentType) =>
-      runAction({
+    (file, documentType, noticeAcknowledged = false) => {
+      if (health?.synthetic_only_uploads !== false) {
+        setError(health
+          ? "File uploads are disabled in this hosted preview. Use the built-in fictional example; do not upload identity documents."
+          : "Upload safeguards could not be confirmed. Reload before adding a document.");
+        return Promise.resolve(false);
+      }
+      return runAction({
         success: "Document added.",
         documentName: file?.name,
         work: async (signal) => {
           if (!file) throw new Error("Choose a document to upload.");
+          const noticeFields = uploadNoticeFields(health, noticeAcknowledged);
           let session = sessionRef.current;
           if (!session?.id || !session?.token) {
             const created = await apiRequest("/api/cases", {
@@ -324,6 +343,7 @@ export function useCase() {
           }
           const form = new FormData();
           form.append("file", file, typeof file.name === "string" ? file.name : "upload");
+          for (const [name, value] of Object.entries(noticeFields)) form.append(name, value);
           if (documentType) form.append("document_type", documentType);
           return apiRequest(`/api/cases/${encodeURIComponent(session.id)}/documents`, {
             method: "POST",
@@ -333,8 +353,9 @@ export function useCase() {
             caseScoped: true,
           });
         },
-      }),
-    [apiRequest, runAction, storeCreatedCase],
+      });
+    },
+    [apiRequest, health?.synthetic_only_uploads, health?.upload_notice_version, runAction, storeCreatedCase],
   );
 
   const updateProfile = useCallback(
@@ -399,7 +420,6 @@ export function useCase() {
   const ask = useCallback(
     (message) =>
       runAction({
-        success: "Reply added to this case.",
         work: async (signal) => {
           if (typeof message !== "string" || !message.trim()) {
             throw new Error("Write a question before sending.");
@@ -417,10 +437,27 @@ export function useCase() {
     [apiRequest, requireSession, runAction],
   );
 
+  const askGeneral = useCallback(
+    (message) =>
+      runAction({
+        refresh: false,
+        work: async (signal) => {
+          if (typeof message !== "string" || !message.trim()) {
+            throw new Error("Write a question before sending.");
+          }
+          return apiRequest("/api/general-chat", {
+            method: "POST",
+            json: { message: message.trim() },
+            signal,
+          });
+        },
+      }),
+    [apiRequest, runAction],
+  );
+
   const rateExperience = useCallback(
     (rating) =>
       runAction({
-        success: "Rating saved.",
         refresh: false,
         work: async (signal) => {
           if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
@@ -487,7 +524,7 @@ export function useCase() {
       refreshCaseAndReport(controller.signal, actionId, storedSession)
         .catch((loadError) => {
           if (!isAbort(loadError, controller.signal) && actionId === actionSequenceRef.current) {
-            setError(errorMessage(loadError));
+            setError(restoredSessionErrorMessage(loadError));
           }
         })
         .finally(() => {
@@ -523,6 +560,7 @@ export function useCase() {
     correctDocument,
     removeDocument,
     ask,
+    askGeneral,
     rateExperience,
     deleteCase,
     clearError,

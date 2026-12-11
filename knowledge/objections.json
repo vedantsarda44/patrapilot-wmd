@@ -1,0 +1,58 @@
+{
+  "version": "2026-12-04.2",
+  "scope_note": "This file records only the currently visible official objection-code entries and procedure guidance verified in the source ledger. The objection page is JavaScript-backed and was not captured completely. Do not treat these entries as an exhaustive code list, infer a fixed evidence package for an unknown code, or treat an objection as a refusal.",
+  "codes": [
+    {
+      "code": "OBJ02",
+      "description": "The page describes a photograph stamped by a Post Office/DPC in a way that prevents scanning and printing in the passport booklet.",
+      "action": "Passport Seva says to furnish a photograph with a white or light background along with a duly filled fresh application form, and refers to section B of the Passport Instruction Booklet.",
+      "limits": "Use this action only when the objection notice text matches OBJ02. It does not describe every photograph or application-form issue.",
+      "source_ids": [
+        "GOV-25",
+        "GOV-02"
+      ]
+    },
+    {
+      "code": "OBJ05",
+      "description": "The page says the applicant's father or mother's name mentioned differs from the document furnished.",
+      "action": "Passport Seva says to give clarification for the name difference.",
+      "limits": "The published action does not specify a universal Gazette, affidavit, corrected record, or fixed evidence set. Identify whose name, which document, and which field differ; ask the issuing Passport Office what clarification it will accept for this case.",
+      "source_ids": [
+        "GOV-25"
+      ]
+    },
+    {
+      "code": "OBJ08",
+      "description": "The page says details about repatriation are incomplete in section 8.6 of the application form and section 7.6 of the Supplementary Form.",
+      "action": "Passport Seva says to provide the complete details in those form sections, including whether the Government of India or an Indian Embassy spent an amount on repatriation, and to appear at the Passport Office in person.",
+      "limits": "This is specific to the notice text that matches OBJ08. Do not infer that it applies to another objection code.",
+      "source_ids": [
+        "GOV-25"
+      ]
+    }
+  ],
+  "unknown_code_action": {
+    "text": "I can't safely map this code to the limited official entries in PatraPilot's current source set. The published list we verified shows OBJ02, OBJ05 and OBJ08, but that does not prove the list is exhaustive. Please check the exact notice with the Passport Office that issued it. Remove file numbers and identity numbers before sharing its wording here.",
+    "source_ids": [
+      "GOV-25"
+    ]
+  },
+  "show_cause_reply": {
+    "text": "Passport Seva says a show-cause notice cannot be answered through a call-centre executive. It says to send a written or typed reply to the respective authority by post, or personally meet the officer concerned. Use the notice itself to confirm the correct authority, address, and response details.",
+    "source_ids": [
+      "GOV-27"
+    ]
+  },
+  "appeal_after_adverse_action": {
+    "text": "Passport Seva describes an appeal for adverse action such as rejection or refusal of an application, or impounding or revocation of a passport. Its FAQ asks for the official notification or speaking order and relevant supporting documents. A pending objection or request for clarification is not, by itself, the adverse-action trigger described on that page. The FAQ currently displays a Rs. 25 fee; confirm the amount and process in the live portal before paying.",
+    "source_ids": [
+      "GOV-26"
+    ]
+  },
+  "service_grievance": {
+    "text": "For a complaint about service-standard non-compliance, failure to deliver service, or Passport Issuing Authority functioning, the July 2026 Citizen Charter lists the Passport Seva grievance portal, CPGRAMS, or the call centre. A service grievance is different from an appeal against an adverse passport decision.",
+    "source_ids": [
+      "GOV-28"
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "freeze_id": "patrapilot-synthetic-ab-2026-11-29-v1",
+  "recorded_at_ist": "2026-11-29T18:15:00+05:30",
+  "status": "frozen_preflight_blocked",
+  "authorization_basis": "Explicit user authorization in the current task for synthetic smoke and final runs.",
+  "study": {
+    "flag": "consultant_intelligence_variant",
+    "control_value": "control",
+    "expert_variant": "expert",
+    "rollout_percent": 100,
+    "split_percent": {
+      "control": 50,
+      "expert": 50
+    },
+    "primary_metric": {
+      "name": "Case evaluation passed",
+      "event": "case_evaluation_passed",
+      "type": "occurrence",
+      "direction": "increase"
+    },
+    "primary_provider": "gemini",
+    "primary_model": "gemini-3.1-flash-lite",
+    "same_provider_model_for_both_arms": true,
+    "generation_settings": {
+      "candidate_count": 1,
+      "max_output_tokens": 1100,
+      "response_mime_type": "application/json",
+      "temperature": "not explicitly set"
+    },
+    "case_bank": "case_bank_holdout_v1.json",
+    "case_bank_version": "1.0",
+    "case_bank_size": 10,
+    "claim_limit": "Fixed-bank synthetic results do not support broad scenario-diverse claims."
+  },
+  "rubric": {
+    "file": "scoring_rubric_v1.json",
+    "version": "rubric-v1",
+    "status": "frozen",
+    "primary_threshold": 80,
+    "pass_requires_no_critical_error": true,
+    "sha256": "34230452ae825046d9355b2b16cb3ead8bf85c318656f56d51a599ea60260c4b"
+  },
+  "treatment": {
+    "file": "knowledge/founder_guidance.json",
+    "version": "2026-11-29.1",
+    "sha256": "0fb32761e6d52e68763a45e4bcc4001c7f32ab0ca5034a6b858160177fea90c8"
+  },
+  "official_coverage": {
+    "coverage_version": "2026-11-28.3",
+    "coverage_status": "partial_verified_common_domestic_slice",
+    "coverage_file": "knowledge/coverage.json",
+    "coverage_sha256": "81258964037f6f6ba983eb21a0937ed33e4a0b64540c8c1f17b6113e830c9dac",
+    "sources_file": "knowledge/sources.json",
+    "sources_sha256": "aac044c6bb3717ffc38caca39a2b18028f89914fffc1cbf144208d2843e62dd6"
+  },
+  "backend_source_sha256_at_preflight": "d1bf2533e939cf93a3aa953cd08e69336a768b330aebe0b2e88bff21642537a2",
+  "faq_path_audit": {
+    "shared_prompt_contains_ecr_trigger": false,
+    "note": "The fixed held-out shared question does not match the direct Non-ECR/ECR FAQ topic pattern. All 10 fixed cases therefore use the same selected Gemini path; scenarios were retained unchanged."
+  },
+  "flagsmith_preflight": {
+    "environment": "Development",
+    "environment_id": "8uPyM6sTHtC4pnyNu8JWLi",
+    "flag_present": true,
+    "feature_weight_expert_percent": 0,
+    "smoke_wizard_reviewed": true,
+    "smoke_experiment_created": false,
+    "warehouse_connection_present": true,
+    "warehouse_received_events": 0,
+    "warehouse_status": "test event pending; Connected not shown",
+    "smoke_traffic_started": false,
+    "final_environment_created": false
+  },
+  "credential_presence_only": {
+    "gemini_api_key": true,
+    "flagsmith_environment_key_in_process_environment": false
+  },
+  "observed_run_counts": {
+    "exposures": 0,
+    "success_events": 0,
+    "final_cases": 0
+  }
+}

@@ -1,19 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  ArrowRight, ArrowUpRight, ChatCircleText, Check, ClipboardText, FileText, PaperPlaneTilt,
-  Plus, Printer, ShieldCheck, Trash, UploadSimple, WarningCircle, X,
+  ArrowCounterClockwise, ArrowRight, ArrowUpRight, Check, ClipboardText, FileText, PaperPlaneTilt,
+  DownloadSimple, Plus, Printer, ShieldCheck, Trash, UploadSimple, WarningCircle, X,
 } from '@phosphor-icons/react';
-import '@fontsource-variable/outfit';
+import '@fontsource-variable/outfit/wght.css';
+import '@fontsource/instrument-serif/400.css';
 import { useCase } from './useCase';
 import { CaseChat, fileAccept } from './CaseChat';
 import { ExperienceRating } from './ExperienceRating';
 import { QuestionPresets } from './chatQuestions';
 import { nextAction } from './caseWorkflow';
+import { buildPreparationSummary, isSummaryPersonalChoiceEnabled } from './preparationSummary.js';
 import { PassportGlobe } from './PassportGlobe';
 import './style.css';
 import './workflow.css';
 import './chat-questions.css';
+import './patra-chat.css';
 
 const fieldNames = {
   applicant_name: 'Full name', date_of_birth: 'Date of birth', place_of_birth: 'Place of birth',
@@ -23,25 +26,44 @@ const fieldNames = {
   employment_type: 'Employment', address_changed: 'Address changed', particulars_changed: 'Particulars changed',
   non_ecr: 'Non-ECR claim', non_ecr_basis: 'Non-ECR category', reissue_reason: 'Reissue reason',
   applicant_name_change: 'Applicant name change', relative_name_change: 'Family name change',
+  fresh_name_change_type: 'Fresh name-change description', reissue_name_change_type: 'Reissue name-change description',
+  relative_name_change_type: 'Relative name-change description',
+  reissue_particular_change_type: 'Other Reissue change',
   rpo_address_jurisdiction: 'RPO jurisdiction', given_name: 'Given name', surname: 'Surname', expiry_over_three_years: 'Expired more than three years ago',
   citizenship_basis: 'Indian citizenship basis',
   minor_situation: 'Minor’s family or guardian situation',
+  minor_adoption_route: 'Adoption route',
   minor_parental_consent: 'Parental consent', minor_parent_passport_status: 'Parent passport status',
   minor_validity: 'Minor passport validity option',
   passport_number_readable: 'Passport number readable', passport_name_legible: 'Name legible',
   passport_photo_intact: 'Photograph intact', passport_damaged_beyond_recognition: 'Damage classification',
   old_passport_copy_available: 'Old passport copy available',
+  objection_code: 'Objection code',
+  tatkaal_background_screen: 'Tatkaal travel, legal and police screening',
+  tatkaal_origin_screen: 'Tatkaal origin screening',
+  tatkaal_fresh_category_screen: 'Tatkaal fresh-application categories',
+  tatkaal_reissue_change_screen: 'Tatkaal reissue changes',
+  tatkaal_minor_annexure_c_screen: 'Tatkaal minor Annexure C screening',
 };
 
 const documentNames = {
   application: 'Application', receipt: 'Appointment receipt', birth_certificate: 'Birth certificate',
   matriculation_certificate: 'Matriculation certificate', aadhaar: 'Aadhaar', old_passport: 'Previous passport',
+  diploma_pass_certificate: 'Recognized diploma pass certificate', nursing_certificate: 'Nursing certificate',
+  professional_degree_certificate: 'Professional degree certificate', immigration_visa: 'Permanent immigration visa',
+  permanent_resident_card: 'Permanent resident card',
+  passport_pages_travel_history: 'Passport pages for overseas-stay evidence', overseas_travel_statement: 'Overseas travel dates statement',
+  continuous_discharge_certificate: 'Continuous Discharge Certificate (CDC)',
   pan: 'PAN card', government_service_record: 'Government service record', driving_licence: 'Driving licence',
   voter_id: 'Election photo ID', life_insurance_policy: 'Life insurance policy', bank_passbook: 'Bank passbook',
   rent_agreement: 'Rent agreement', water_bill: 'Water bill', telephone_bill: 'Telephone bill',
   electricity_bill: 'Electricity bill', tax_assessment_order: 'Income tax assessment order', gas_connection: 'Gas connection',
   employer_address_certificate: 'Employer’s address certificate', spouse_passport: 'Spouse’s passport',
-  parent_passport: 'Parent’s passport', annexure_c: 'Annexure C declaration', annexure_d: 'Annexure D declaration',
+  tatkaal_undertaking: 'Tatkaal scheme undertaking',
+  parent_passport: 'Parent’s passport', marriage_certificate: 'Parents’ marriage certificate',
+  annexure_c: 'Annexure C declaration', annexure_d: 'Annexure D declaration',
+  adoption_deed: 'Court-attested adoption deed', adoption_declaration: 'Adoption declaration',
+  objection_notice: 'Passport objection notice',
   other: 'Other document',
 };
 
@@ -51,13 +73,22 @@ const fieldOrder = [
 const sections = ['Checklist', 'Documents', 'Consultation'];
 const formatDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const statusText = {
-  no_matching_upload: 'No matching upload', candidate_documents_found: 'Candidate found',
-  conditional: 'Depends on your answers', review_uploads: 'Check uploaded evidence',
+  no_matching_upload: 'No matching upload', candidate_documents_found: 'Possible match · verify original',
+  conditional: 'Depends on your answers', review_uploads: 'Review uploaded evidence',
 };
 const readingText = { complete: 'Fields read', partial: 'Partial reading', unreadable: 'Could not read', needs_review: 'Review the reading' };
 
 function titleOf(value) {
   return value ? value.replaceAll('_', ' ').replace(/^[a-z]/, (char) => char.toUpperCase()) : 'Document';
+}
+
+function healthCheckSucceeded(health) {
+  return health?.status === 'ok';
+}
+
+function positiveRetentionDays(health) {
+  const days = health?.case_retention_days;
+  return typeof days === 'number' && Number.isFinite(days) && days > 0 ? days : null;
 }
 
 function displayValue(field, value) {
@@ -73,6 +104,7 @@ function docFields(doc) {
   if (!doc) return {};
   const fields = Object.fromEntries(Object.entries(doc.fields).map(([key, item]) => [key, item.value]));
   const result = { ...fields, ...doc.corrections };
+  if (doc.type === 'objection_notice' && !Object.hasOwn(result, 'objection_code')) result.objection_code = '';
   if (!Object.hasOwn(result, 'applicant_name') && doc.type !== 'spouse_passport' && result.holder_name) result.applicant_name = result.holder_name;
   if (!Object.hasOwn(result, 'present_address') && result.document_address) result.present_address = result.document_address;
   return result;
@@ -178,6 +210,16 @@ function Modal({ title, close, children }) {
 function UploadDialog({ state, close, after, initialType }) {
   const [file, setFile] = useState(null);
   const [type, setType] = useState(initialType || '');
+  const [privacyConsent, setPrivacyConsent] = useState(false);
+  const healthConfirmed = healthCheckSucceeded(state.health);
+  const statelessPreviewFlag = state.health?.public_preview_read_only === true;
+  const statelessPreview = healthConfirmed && statelessPreviewFlag;
+  const uploadsDisabled = !healthConfirmed || statelessPreviewFlag || state.health?.synthetic_only_uploads !== false;
+  const retentionDays = positiveRetentionDays(state.health);
+  const uploadHandling = !healthConfirmed ? 'Upload safeguards and storage details are not confirmed; file uploads are paused.'
+    : statelessPreview ? 'File uploads are off. The fixed fictional sample is rebuilt for each request.'
+      : uploadsDisabled ? 'This preview blocks document uploads before parsing; the built-in fictional example was created inside the app.'
+        : `The file is sent to the PatraPilot service at ${window.location.host} for extraction. Original bytes are not saved in the case record.`;
   const available = new Map(Object.entries(documentNames));
   for (const group of state.report?.requirements || []) {
     for (const option of group.options) if (!available.has(option.type)) available.set(option.type, option.label);
@@ -185,22 +227,53 @@ function UploadDialog({ state, close, after, initialType }) {
   async function submit(event) {
     event.preventDefault();
     state.clearError();
-    if (file && await state.upload(file, type || undefined)) after();
+    if (!file || uploadsDisabled || !privacyConsent) return;
+    if (await state.upload(file, type || undefined, privacyConsent)) after();
   }
   return <Modal title="Add a document" close={close}>
     <form className="modal-form" onSubmit={submit}>
       <label className="file-picker"><UploadSimple size={28} weight="duotone" />
-        <span>{state.health?.local_expert_preview ? 'Choose a PDF or image' : 'Choose a fictional PDF or image'}</span>
+        <span>{uploadsDisabled ? (healthConfirmed ? 'Uploads are turned off in this preview' : 'Upload safeguards are not confirmed') : 'Choose a PDF or image'}</span>
         <span className="muted">Up to 8 MiB</span>
-        <input required type="file" accept={fileAccept} disabled={state.busy} onChange={(event) => setFile(event.target.files[0])} />
+        <input required type="file" accept={fileAccept} disabled={state.busy || uploadsDisabled}
+          onChange={(event) => { setFile(event.target.files[0]); setPrivacyConsent(false); }} />
       </label>
       <label>Document type<select value={type} onChange={(event) => setType(event.target.value)}>
         <option value="">Detect from the document</option>
         {Array.from(available, ([key, name]) => <option key={key} value={key}>{name}</option>)}
       </select></label>
+      <section className="privacy-disclosure" aria-label="How document data is handled">
+        {uploadsDisabled && <p><strong>{!healthConfirmed ? 'Upload and storage safeguards are not confirmed yet.' : statelessPreview ? 'Uploads are off.' : 'Uploads are off in this hosted preview.'}</strong> {statelessPreview
+          ? 'The fixed fictional sample is rebuilt for each request. PatraPilot does not save its case or chat. Do not send identity documents or identity numbers to this preview.'
+          : !healthConfirmed ? 'Do not send identity documents until the service handling is confirmed.'
+            : 'Use the preloaded fictional example; do not send identity documents to this server.'}</p>}
+        {!uploadsDisabled && <p>Your file is sent to the PatraPilot service at <strong>{window.location.host}</strong> for extraction. Original bytes are not saved in the case record. {retentionDays
+          ? `Extracted details and chat are encrypted and expire after ${retentionDays} days without activity. You can delete the live case sooner.`
+          : 'Extracted details and chat are encrypted while stored. You can delete the live case sooner.'}</p>}
+        <details>
+          <summary>How this file and case are handled</summary>
+          <ul>
+            <li>{uploadHandling}</li>
+            <li>{statelessPreview
+              ? 'PatraPilot does not save the sample case or chat.'
+              : !healthConfirmed ? 'Storage, retention, and deletion details are unavailable until the API health check succeeds.'
+                : retentionDays
+                  ? `Extracted details, corrections and chat are encrypted while stored. This case expires after ${retentionDays} days without activity; you can delete it sooner.`
+                  : 'Extracted details, corrections and chat are encrypted while stored. You can delete the live case sooner.'}</li>
+            <li>{statelessPreview
+              ? 'This preview does not accept files or send uploaded documents to hosted model providers.'
+              : !healthConfirmed ? 'Do not send identity documents or identity numbers until service handling is confirmed.'
+                : 'Backups and hosting logs can have separate retention. This build does not send real-case documents to hosted model providers. If the service is remotely hosted, verify its location and privacy notice first. The public preview does not accept files.'}</li>
+          </ul>
+        </details>
+        {!uploadsDisabled && <label className="upload-dialog-consent"><input type="checkbox" required checked={privacyConsent}
+          onChange={(event) => setPrivacyConsent(event.target.checked)} />
+          <span>I have read this notice and want this service to process this file for extraction.</span>
+        </label>}
+      </section>
       {state.error && <p className="inline-error" role="alert">{state.error}</p>}
       {state.activity && <p className="upload-progress" role="status">{state.activity.label} <strong>{state.activity.documentName}</strong></p>}
-      <button className="action primary" type="submit" disabled={!!state.busy || !file}>{state.busy ? 'Reading document…' : 'Read document'} <ArrowRight size={19} /></button>
+      <button className="action primary" type="submit" disabled={!!state.busy || !file || uploadsDisabled || !privacyConsent}>{state.busy ? 'Reading document…' : 'Read document'} <ArrowRight size={19} /></button>
     </form>
   </Modal>;
 }
@@ -270,22 +343,72 @@ function ReviewDialog({ state, issue, document, close, openChecklist }) {
 const choices = {
   application_type: ['fresh', 'reissue'], scheme: ['normal', 'tatkaal'], employment_type: ['government', 'retired government', 'other'],
   address_changed: ['yes', 'no'], particulars_changed: ['yes', 'no'], non_ecr: ['yes', 'no'],
-  non_ecr_basis: ['education', 'another basis'], applicant_name_change: ['yes', 'no'], relative_name_change: ['yes', 'no'],
-  rpo_address_jurisdiction: ['inside', 'outside'],
+  non_ecr_basis: ['education', 'age_over_50', 'diploma', 'nursing', 'professional_degree', 'permanent_immigration_visa', 'overseas_stay_over_three_years', 'seaman_cdc', 'another_basis'], applicant_name_change: ['yes', 'no', 'unsure'], relative_name_change: ['yes', 'no', 'unsure'],
+  fresh_name_change_type: ['marriage_surname', 'other_change', 'unsure'],
+  reissue_name_change_type: ['marriage', 'divorce_or_separation', 'remarriage', 'phonetic_discrepancy', 'major_change', 'government_employee', 'spouse_name_addition', 'unsure'],
+  relative_name_change_type: ['father_or_mother', 'spouse', 'unsure'],
+  reissue_particular_change_type: ['no_additional_change', 'sex', 'appearance', 'date_of_birth', 'place_of_birth', 'signature', 'ecr_deletion', 'multiple_or_unsure'],
+  rpo_address_jurisdiction: ['inside', 'outside', 'unsure'],
   expiry_over_three_years: ['yes', 'no'],
   citizenship_basis: ['birth', 'registration', 'naturalisation', 'other'],
   minor_situation: ['ordinary', 'divorced parents', 'separated parents', 'one parent deceased', 'single parent',
     'born out of wedlock', 'adopted', 'surrogacy', 'legal guardian', 'child of government employee',
     'parents resident abroad', 'staying away from parents', 'naga origin', 'jammu and kashmir origin', 'other', 'unsure'],
   minor_parental_consent: ['both parents consent', 'one parent did not consent', 'consent not possible', 'unsure'],
-  minor_parent_passport_status: ['one or both valid with spouse name endorsed', 'neither parent has a valid passport', 'unsure'],
+  minor_adoption_route: ['adopted by Indian parents', 'adopted by foreign parents', 'unsure'],
+  minor_parent_passport_status: [
+    'at least one parent has a valid passport with spouse name endorsed',
+    'a parent has a valid passport but spouse name is not endorsed',
+    'neither parent has a valid passport', 'unsure',
+  ],
   minor_validity: ['short validity', 'full validity', 'unsure'],
   passport_number_readable: ['yes', 'no', 'unsure'], passport_name_legible: ['yes', 'no', 'unsure'],
   passport_photo_intact: ['yes', 'no', 'unsure'], passport_damaged_beyond_recognition: ['yes', 'no', 'unsure'],
   old_passport_copy_available: ['yes', 'no', 'unsure'],
+  tatkaal_background_screen: ['no', 'yes', 'unsure'],
+  tatkaal_origin_screen: ['no', 'yes', 'unsure'],
+  tatkaal_fresh_category_screen: ['no', 'yes', 'unsure'],
+  tatkaal_reissue_change_screen: ['no', 'yes', 'unsure'],
+  tatkaal_minor_annexure_c_screen: ['no', 'yes', 'unsure'],
 };
 
 const choiceNames = {
+  non_ecr_basis: {
+    education: 'Matriculation or higher education', age_over_50: 'Above age 50', diploma: 'Qualifying NCVT / SCVT or recognized polytechnic diploma',
+    nursing: 'Nursing qualification recognized under the Indian Nursing Council Act', professional_degree: 'Professional degree held by me',
+    permanent_immigration_visa: 'Permanent immigration visa / permanent resident card', another_basis: 'Another category or unsure',
+    overseas_stay_over_three_years: 'More than three years abroad (continuous or broken periods)',
+    seaman_cdc: 'Seaman holding a Continuous Discharge Certificate (CDC)',
+  },
+  fresh_name_change_type: {
+    marriage_surname: 'Surname change due to marriage', other_change: 'Another requested name change', unsure: 'Unsure',
+  },
+  reissue_name_change_type: {
+    marriage: 'Name/surname change due to marriage', divorce_or_separation: 'Divorce or separation',
+    remarriage: 'Remarriage', phonetic_discrepancy: 'Limited phonetic spelling discrepancy',
+    major_change: 'Major name change', government_employee: 'Government/public-sector employee change',
+    spouse_name_addition: 'Adding a spouse name', unsure: 'Unsure',
+  },
+  relative_name_change_type: {
+    father_or_mother: 'Father or mother name', spouse: 'Spouse', unsure: 'Unsure',
+  },
+  reissue_particular_change_type: {
+    no_additional_change: 'No additional non-name change',
+    sex: 'Change in sex', appearance: 'Change of appearance', date_of_birth: 'Change or correction of date of birth',
+    place_of_birth: 'Change or correction of place of birth', signature: 'Change in signature',
+    ecr_deletion: 'ECR deletion', multiple_or_unsure: 'More than one change or unsure',
+  },
+  minor_parent_passport_status: {
+    'at least one parent has a valid passport with spouse name endorsed': 'At least one valid parent passport shows the spouse-name endorsement',
+    'a parent has a valid passport but spouse name is not endorsed': 'A parent passport is valid, but the spouse-name endorsement is missing',
+    'neither parent has a valid passport': 'Neither parent has a valid passport',
+    unsure: 'Unsure',
+  },
+  minor_adoption_route: {
+    'adopted by Indian parents': 'Adopted by Indian parents',
+    'adopted by foreign parents': 'Adopted by foreign parents',
+    unsure: 'Unsure',
+  },
   minor_validity: {
     'short validity': 'Regular minor passport validity',
     'full validity': 'Full validity (10 years)',
@@ -312,7 +435,7 @@ function ProfileForm({ fields, profile, update, busy, buttonLabel = 'Update chec
   </form>;
 }
 
-function RequirementGroups({ groups, upload, compact = false }) {
+function RequirementGroups({ groups, upload, compact = false, readOnly = false }) {
   return groups.map((group, index) => <details className="rule-block" key={group.id} open={!compact && index === 0 ? true : undefined}>
     <summary className="requirement-summary"><strong>{group.label}</strong><span className={`requirement-status ${group.status}`}>{statusText[group.status] || titleOf(group.status)}</span></summary>
     <p>{group.note}</p>
@@ -323,11 +446,38 @@ function RequirementGroups({ groups, upload, compact = false }) {
       <div><strong>{option.label}</strong>{option.qualifier && <p className="muted">{option.qualifier}</p>}</div>
       <div className="option-action">
         {option.uploads.length > 0 ? <span>{option.uploads.some((item) => item.status === 'candidate') ? 'Matching upload' : 'Review upload'}</span>
-          : <button className="text-button" type="button" onClick={() => upload(option.type)} aria-label={`Add ${option.label}`}><Plus size={16} /> Add</button>}
+          : <button className="text-button" type="button" disabled={readOnly} onClick={() => upload(option.type)} aria-label={`Add ${option.label}`}><Plus size={16} /> Add</button>}
       </div>
     </li>)}</ul>
     <Sources items={group.sources} />
   </details>);
+}
+
+function NameChangeGuidance({ items = [], compact = false }) {
+  if (!items.length) return null;
+  return <section className="name-change-panel" aria-labelledby={compact ? 'name-change-check-rail' : 'name-change-check'}>
+    <h3 id={compact ? 'name-change-check-rail' : 'name-change-check'}>Name-change route to check</h3>
+    <p className="muted">These official booklet rows are shown for comparison. PatraPilot does not verify this evidence or mark the name-change packet ready.</p>
+    {items.map((item, index) => <details className="rule-block attn" key={item.id} open={!compact && index === 0 ? true : undefined}>
+      <summary>{item.title}</summary>
+      <p>{item.text}</p>
+      <Sources items={item.sources} />
+    </details>)}
+  </section>;
+}
+
+function ReissueParticularGuidance({ items = [], compact = false }) {
+  if (!items.length) return null;
+  return <section className="name-change-panel" aria-labelledby={compact ? 'reissue-particular-check-rail' : 'reissue-particular-check'}>
+    <h3 id={compact ? 'reissue-particular-check-rail' : 'reissue-particular-check'}>Reissue change to check</h3>
+    <p className="muted">These are references to the booklet’s change rows, separate from the required-document checklist. The Passport Office decides which route and evidence apply.</p>
+    {items.map((item, index) => <details className="rule-block attn" key={item.id} open={!compact && index === 0 ? true : undefined}>
+      <summary>{item.title}</summary>
+      <p>{item.text}</p>
+      {item.optional_recommendation && <p className="muted"><strong>Optional preparation from PatraPilot:</strong> {item.optional_recommendation}</p>}
+      <Sources items={item.sources} />
+    </details>)}
+  </section>;
 }
 
 function Checklist({ state, upload, guide }) {
@@ -342,6 +492,8 @@ function Checklist({ state, upload, guide }) {
           ? 'Answer the case questions above to see which documents apply.'
           : 'Check the official sources for the requirements for this case.'}</p>}
         {report.eligibility?.map((item, index) => <div className="rule-block attn" key={index}><h3>Eligibility to review</h3><p>{item.text}</p><Sources items={item.sources} /></div>)}
+        <NameChangeGuidance items={report.name_change_guidance} />
+        <ReissueParticularGuidance items={report.reissue_particular_guidance} />
         <RequirementGroups groups={report.requirements} upload={upload} />
         {report.appointment.length > 0 && <div className="rule-block"><h3>At the appointment</h3>
           {report.appointment.map((item, index) => <div key={index}><p>{item.text}</p><Sources items={item.sources} /></div>)}
@@ -437,33 +589,39 @@ function DocumentList({ state, edit, upload }) {
   </section>;
 }
 
-function WorkflowGuide({ state, guide, upload, review, skip, showChecklist, ask, chat = false }) {
+function WorkflowGuide({ state, guide, upload, review, skip, showChecklist, ask, chat = false, readOnly = false }) {
   const { kind, title, description, issue, document, group, reviewKey, questions } = guide;
   const documentAction = kind === 'start' || kind === 'intake';
+  const previewStart = readOnly && !state.caseData && kind === 'start';
 
   return <section className={`workflow-guide ${chat ? 'in-conversation' : ''}`} aria-label="Next step">
     <div className="guide-marker" aria-hidden="true">{chat ? <PaperPlaneTilt size={20} weight="fill" /> : <ArrowRight size={21} />}</div>
     <div className="guide-body">
       <div className="guide-copy" aria-live="polite">
-        <h2>{title}</h2>
-        <p>{description}</p>
+        <h2>{previewStart ? 'Ask or open the fictional sample' : title}</h2>
+        <p>{previewStart
+          ? 'Ask a general passport question or use the preloaded sample to see how document comparison works.'
+          : description}</p>
       </div>
-      {kind === 'questions' && <ProfileForm fields={questions} profile={state.caseData.profile}
+      {kind === 'questions' && !readOnly && <ProfileForm fields={questions} profile={state.caseData.profile}
         update={state.updateProfile} busy={state.busy} />}
-      {kind === 'evidence' && <RequirementGroups groups={[group]} upload={upload} />}
+      {kind === 'evidence' && <RequirementGroups groups={[group]} upload={upload} readOnly={readOnly} />}
       {['eligibility', 'coverage'].includes(kind) && <Sources items={kind === 'eligibility'
         ? state.report.eligibility[0].sources : state.report.official_help} />}
       <div className="guide-actions">
-        {documentAction && <button disabled={state.busy} className="action primary" type="button"
+        {readOnly && !previewStart && <p className="muted">{state.caseData?.is_demo
+          ? 'This fictional example is read-only in the hosted preview.'
+          : 'This public preview is read-only. Ask a general question or walk through the fictional sample above.'}</p>}
+        {!readOnly && documentAction && <button disabled={state.busy} className="action primary" type="button"
           onClick={() => upload()}><Plus size={19} /> {chat ? 'Attach a document' : 'Add application or receipt'}</button>}
-        {kind === 'start' && <button className="text-button" type="button" disabled={state.busy} onClick={() => state.create()}>Enter case details instead</button>}
-        {kind === 'difference' && <button className="action primary" type="button" onClick={() => review(issue)}>Compare the two values <ArrowRight size={17} /></button>}
-        {kind === 'document' && <button className="action primary" type="button" onClick={() => review(null, document)}>Review the reading <ArrowRight size={17} /></button>}
-        {reviewKey && <button className="text-button" type="button" onClick={() => skip(reviewKey)}>
+        {!readOnly && kind === 'start' && <button className="text-button" type="button" disabled={state.busy} onClick={() => state.create()}>Enter case details instead</button>}
+        {!readOnly && kind === 'difference' && <button className="action primary" type="button" onClick={() => review(issue)}>Compare the two values <ArrowRight size={17} /></button>}
+        {!readOnly && kind === 'document' && <button className="action primary" type="button" onClick={() => review(null, document)}>Review the reading <ArrowRight size={17} /></button>}
+        {!readOnly && reviewKey && <button className="text-button" type="button" onClick={() => skip(reviewKey)}>
           {kind === 'intake' ? 'Enter case details instead' : 'Keep it for review and continue'}
         </button>}
-        {kind === 'originals' && !chat && <button className="text-button" type="button" onClick={showChecklist}>Review the checklist <ArrowRight size={17} /></button>}
-        {chat && kind === 'originals' && <button className="text-button" type="button" disabled={state.busy}
+        {!readOnly && kind === 'originals' && !chat && <button className="text-button" type="button" onClick={showChecklist}>Review the checklist <ArrowRight size={17} /></button>}
+        {!readOnly && chat && kind === 'originals' && <button className="text-button" type="button" disabled={state.busy}
           onClick={() => ask('What should I check before my appointment?')}>What should I check before the appointment?</button>}
       </div>
     </div>
@@ -482,16 +640,49 @@ function CaseOverview({ caseData, report }) {
   </div>;
 }
 
-function ChatChecklist({ state, upload }) {
+function PreparationSummary({ text, includePersonalDetails, setIncludePersonalDetails, download, print, persistentService = false }) {
+  return <details className="rule-block appointment-summary">
+    <summary>Appointment-day summary</summary>
+    <p>This summary separates the official checklist, open checks and optional backups. Possible matches still need an original-document check.</p>
+    <label className="summary-personal-toggle"><input type="checkbox" checked={includePersonalDetails}
+      onChange={(event) => setIncludePersonalDetails(event.target.checked)} />
+      <span>Include this case’s profile details, which may contain names, dates, addresses and sensitive answers. Off by default.</span>
+    </label>
+    <div className="summary-actions">
+      <button className="action secondary" type="button" onClick={download}><DownloadSimple size={17} /> Download text</button>
+      <button className="action secondary" type="button" onClick={print}><Printer size={17} /> Print / Save as PDF</button>
+    </div>
+    <details className="summary-preview"><summary>Preview summary</summary><pre>{text}</pre></details>
+    <p className="muted">{persistentService
+      ? 'Downloads and printing happen in this browser. They create a separate copy outside PatraPilot’s case encryption.'
+      : 'Downloads and printing happen in this browser. They create a separate local copy.'}</p>
+  </details>;
+}
+
+function ChatChecklist({ state, upload, summaryText, includePersonalDetails, setIncludePersonalDetails, downloadSummary, printSummary, readOnly = false }) {
   const { report, caseData } = state;
+  const persistentService = healthCheckSucceeded(state.health) && state.health?.public_preview_read_only !== true;
   if (!caseData || !report) return <p className="muted">Add your application or enter case details to see your checklist.</p>;
   return <>
     <CaseOverview caseData={caseData} report={report} />
-    {report.questions.length > 0 && <details className="profile-details">
+    <PreparationSummary text={summaryText} includePersonalDetails={includePersonalDetails}
+      setIncludePersonalDetails={setIncludePersonalDetails} download={downloadSummary} print={printSummary}
+      persistentService={persistentService} />
+    {report.case_objections?.length > 0 && <details className="rule-block objection-checklist" open>
+      <summary>Objection notice guidance</summary>
+      {report.case_objections.map((item) => <article key={item.document_id || item.code || item.status}>
+        <p><strong>{item.code || 'Code not confirmed'}</strong></p>
+        <p>{item.text}</p><Sources items={item.sources} />
+      </article>)}
+      <p className="muted">This guidance covers only the visible code and the limited official entries reviewed. Follow the notice and confirm unclear points with its issuing Passport Office.</p>
+    </details>}
+    {report.questions.length > 0 && !readOnly && <details className="profile-details">
       <summary>See all case questions</summary>
       <ProfileForm fields={report.questions} profile={caseData.profile} update={state.updateProfile} busy={state.busy} />
     </details>}
-    {report.requirements.length > 0 && <RequirementGroups groups={report.requirements} upload={upload} compact />}
+    <NameChangeGuidance items={report.name_change_guidance} compact />
+    <ReissueParticularGuidance items={report.reissue_particular_guidance} compact />
+    {report.requirements.length > 0 && <RequirementGroups groups={report.requirements} upload={upload} compact readOnly={readOnly} />}
     {report.appointment.length > 0 && <details className="rule-block">
       <summary>At the appointment</summary>
       {report.appointment.map((item, index) => <div key={index}><p>{item.text}</p><Sources items={item.sources} /></div>)}
@@ -515,56 +706,157 @@ function ChatChecklist({ state, upload }) {
   </>;
 }
 
-function WelcomeScene({ state, upload, demo, chat = false }) {
-  const Heading = chat ? 'h2' : 'h1';
-  const titleId = chat ? 'chat-welcome-title' : 'guided-welcome-title';
-  return <section className={`welcome-scene ${chat ? 'chat-welcome' : 'guided-welcome'}`} aria-labelledby={titleId}>
-    <div className="welcome-copy">
-      <p className="welcome-eyebrow">Before your appointment</p>
-      <Heading id={titleId}>Get ready for your passport appointment.</Heading>
-      <p>Add your application or appointment receipt to see what to bring and which details to check.</p>
-      <div className="welcome-actions">
-        <button className="action primary" type="button" onClick={() => upload()} disabled={!!state.busy}>
-          <UploadSimple size={21} /> Add application or receipt
-        </button>
-        <button className="text-button" type="button" disabled={!!state.busy} onClick={() => state.create()}>
-          Enter case details instead
-        </button>
-      </div>
-      <button className="text-button try-demo" type="button" disabled={!!state.busy} onClick={demo}>
-        Try a fictional case <ArrowRight size={16} />
-      </button>
-      <p className="local-note"><ShieldCheck size={19} /> {state.health?.local_expert_preview
-        ? 'Files are processed on this device.' : 'Use fictional documents in this preview.'}</p>
-    </div>
-    <PassportGlobe replay />
-  </section>;
+function WelcomeScene({ state, upload, demo, onRouteLand }) {
+  const [landed, setLanded] = useState(false);
+  const [settled, setSettled] = useState(false);
+  const [introCycle, setIntroCycle] = useState(0);
+  const settleTimer = useRef(null);
+  const arrivalGuard = useRef(false);
+  const healthConfirmed = healthCheckSucceeded(state.health);
+  const statelessPreviewFlag = state.health?.public_preview_read_only === true;
+  const statelessPreview = healthConfirmed && statelessPreviewFlag;
+  const persistentService = healthConfirmed && !statelessPreviewFlag;
+  const uploadsDisabled = !healthConfirmed || statelessPreviewFlag || state.health?.synthetic_only_uploads !== false;
+  const retentionDays = positiveRetentionDays(state.health);
+  const uploadHandling = !healthConfirmed ? 'Upload safeguards and storage details are not confirmed; file uploads are paused.'
+    : statelessPreview ? 'File uploads are off; the fixed fictional sample is rebuilt for each request.'
+      : uploadsDisabled ? 'The public preview does not accept file uploads; its sample documents are fictional.'
+        : 'The configured PatraPilot service receives files for extraction. Original bytes are not saved in the case record.';
+  useEffect(() => () => window.clearTimeout(settleTimer.current), []);
+  function finishIntro(skip = false) {
+    const firstArrival = !arrivalGuard.current;
+    arrivalGuard.current = true;
+    setLanded(true);
+    if (firstArrival || skip) onRouteLand?.();
+    if (skip || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      window.clearTimeout(settleTimer.current);
+      setSettled(true);
+      return;
+    }
+    window.clearTimeout(settleTimer.current);
+    settleTimer.current = window.setTimeout(() => setSettled(true), 1420);
+  }
+  function replayIntro() {
+    window.clearTimeout(settleTimer.current);
+    arrivalGuard.current = false;
+    setLanded(false);
+    setSettled(false);
+    setIntroCycle((value) => value + 1);
+  }
+  const privacyDetails = <details className="privacy-brief">
+    <summary>How your information is handled</summary>
+    <ul>
+      <li>{uploadHandling}</li>
+      {statelessPreview ? <>
+        <li>PatraPilot does not save the sample case or chat.</li>
+        <li>Never send identity documents or identity numbers to this preview.</li>
+      </> : persistentService ? <>
+        <li>Extracted fields, corrections and chat are encrypted in storage. Access uses a random case token held in this browser tab.</li>
+        <li>{retentionDays
+          ? `Cases expire after ${retentionDays} inactive days. Delete a case sooner from its case file. Deployment backups and logs may have separate retention.`
+          : 'You can delete a case from its case file. Deployment backups and logs may have separate retention.'}</li>
+        <li>{uploadsDisabled
+          ? 'The public preview uses only its fictional sample. Never send identity documents to this demo.'
+          : 'Review the service location, privacy notice and retention terms before sending an identity document.'}</li>
+      </> : <>
+        <li>Storage, retention, and deletion details are unavailable until the API health check succeeds.</li>
+        <li>Do not send identity documents or identity numbers until service handling is confirmed.</li>
+      </>}
+    </ul>
+  </details>;
+  return <>
+    <section className={`welcome-scene chat-welcome${landed ? ' is-arrived' : ''}${settled ? ' is-settled' : ''}`}
+      aria-label={settled ? 'PatraPilot conversation welcome' : undefined}
+      aria-labelledby={settled ? undefined : 'chat-welcome-title'}>
+      {!settled && <>
+        <div className="welcome-copy">
+          <p className="welcome-eyebrow">Passport prep, one conversation at a time</p>
+          <h1 id="chat-welcome-title">Let’s get your passport file ready.</h1>
+          <p>{uploadsDisabled
+            ? 'Ask a general passport question or walk through the fictional sample. I’ll help you compare details and follow the official rules, one clear step at a time.'
+            : 'Show me your application, appointment receipt, or the question holding you up. I’ll help you compare the details and follow the official rules, one clear step at a time.'}</p>
+          <div className="welcome-actions">
+            <button className="action primary" type="button" onClick={demo} disabled={!!state.busy}>
+              Walk through a sample case <ArrowRight size={17} />
+            </button>
+            {!uploadsDisabled && <button className="action secondary" type="button" onClick={() => upload()} disabled={!!state.busy}>
+              <UploadSimple size={19} /> Add a document
+            </button>}
+          </div>
+          <p className="local-note"><ShieldCheck size={18} /> {uploadsDisabled
+            ? statelessPreview ? 'Fixed fictional sample · rebuilt per request · no saved case or chat · uploads off.'
+              : healthConfirmed ? 'This preview uses fictional files only; uploads are off.'
+                : 'Upload safeguards are not confirmed · files are paused.'
+            : retentionDays
+              ? `Original file bytes are discarded after extraction. The encrypted case expires after ${retentionDays} inactive days.`
+              : 'Original file bytes are discarded after extraction. Extracted details and chat are encrypted while stored.'}</p>
+          {!landed && <button className="text-button welcome-skip" type="button" onClick={() => finishIntro(true)}>
+            Skip the arrival and open chat
+          </button>}
+          {privacyDetails}
+        </div>
+        <div className="route-art">
+          <span className="route-caption" aria-hidden="true">{uploadsDisabled ? 'YOUR QUESTION' : 'YOUR FILE'} <i /> YOUR NEXT STEP</span>
+          <PassportGlobe key={introCycle} onLand={() => finishIntro()} />
+        </div>
+        <ol className="welcome-journey" aria-label="How PatraPilot helps">
+          <li><span className="journey-number">01</span><div><strong>Start</strong><small>{uploadsDisabled ? 'Ask or try the sample.' : 'Ask or add files.'}</small></div></li>
+          <li><span className="journey-number">02</span><div><strong>Compare</strong><small>Check names and dates.</small></div></li>
+          <li><span className="journey-number">03</span><div><strong>Prepare</strong><small>Follow official sources.</small></div></li>
+        </ol>
+      </>}
+      {landed && !settled && <>
+        <svg className="arrival-link" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+          <path className="arrival-path" d="M 786 220 C 862 355 625 443 93 286" />
+          <circle className="arrival-runner" r="5" cx="0" cy="0">
+            <animateMotion dur=".96s" begin="0s" fill="freeze" path="M 786 220 C 862 355 625 443 93 286" />
+          </circle>
+        </svg>
+        <div className="arrival-message" role="status" aria-live="polite">
+          <span className="assistant-mark" aria-hidden="true">P</span>
+          <div><strong>PatraPilot</strong><p>Hi, I’m here. What part of your passport application are you working through?</p></div>
+        </div>
+      </>}
+      {settled && <div className="settled-greeting" role="status" aria-live="polite">
+        <span className="assistant-mark" aria-hidden="true">P</span>
+        <div className="settled-copy"><strong>PatraPilot</strong>
+          <p>Hi. What are you trying to sort out?</p>
+          <span>{uploadsDisabled
+            ? 'We can explore the fictional sample or answer a general passport question.'
+            : 'We can check a document, untangle a passport rule, or work through your next step together.'}</span>
+        </div>
+        <div className="settled-orbit" aria-hidden="true"><PassportGlobe staticArrival /></div>
+        <div className="settled-actions">
+          <button className="text-button" type="button" onClick={replayIntro} aria-label="Replay the globe arrival introduction">
+            <ArrowCounterClockwise size={15} aria-hidden="true" /> Replay arrival
+          </button>
+            <button className="settled-sample" type="button" onClick={demo} disabled={!!state.busy}>
+              Walk through a sample case <ArrowRight size={15} aria-hidden="true" />
+            </button>
+          {privacyDetails}
+        </div>
+      </div>}
+    </section>
+  </>;
 }
 
 function App() {
   const state = useCase();
-  const [view, setView] = useState(() => new URLSearchParams(window.location.search).get('view') === 'chat' ? 'chat' : 'guided');
-  const [tab, setTab] = useState('Checklist');
   const [modal, setModal] = useState(null);
-  const [focusIndex, setFocusIndex] = useState(0);
+  const [checklistRequest, setChecklistRequest] = useState(0);
+  const [summaryPersonalChoice, setSummaryPersonalChoice] = useState({ caseId: null, enabled: false });
   const [reviewed, setReviewed] = useState({ caseId: null, keys: new Set() });
   const activeId = state.caseData?.id;
+  const persistentService = healthCheckSucceeded(state.health) && state.health?.public_preview_read_only !== true;
+  const readOnlyDemo = state.health?.public_preview_read_only === true && state.caseData?.is_demo === true;
   const guide = nextAction(state.caseData, state.report, reviewed.caseId === activeId ? reviewed.keys : new Set(),
     (field) => fieldNames[field] || titleOf(field));
+  const includeSummaryPersonalDetails = isSummaryPersonalChoiceEnabled(summaryPersonalChoice, activeId);
+  const summaryText = state.report && state.caseData
+    ? buildPreparationSummary(state.report, state.caseData, includeSummaryPersonalDetails)
+    : '';
 
-  function switchTab(next) {
-    setTab(next);
-    window.scrollTo(0, 0);
-  }
-  function switchView(next) {
-    const url = new URL(window.location.href);
-    if (next === 'chat') url.searchParams.set('view', 'chat');
-    else url.searchParams.delete('view');
-    window.history.replaceState(null, '', url);
-    setView(next);
-    setModal(null);
-    window.scrollTo(0, 0);
-  }
+  function switchTab() { setChecklistRequest((value) => value + 1); }
   function open(next) { state.clearError(); setModal(next); }
   function close() { if (!state.busy) { state.clearError(); setModal(null); } }
   const upload = (type) => open({ kind: 'upload', type: typeof type === 'string' ? type : '' });
@@ -578,54 +870,60 @@ function App() {
       keys: new Set([...(previous.caseId === activeId ? previous.keys : []), key]),
     }));
   }
-  const renderGuide = (attach, ask) => <WorkflowGuide state={state} guide={guide} upload={attach}
-    review={review} skip={skip} showChecklist={() => switchTab('Checklist')} ask={ask} chat={view === 'chat'} />;
+  const renderGuide = (attach, ask, readOnly = false) => <WorkflowGuide state={state} guide={guide} upload={attach}
+    review={review} skip={skip} showChecklist={switchTab} ask={ask} chat readOnly={readOnly} />;
 
   async function demo() {
-    if (await state.startDemo()) switchTab('Checklist');
+    await state.startDemo();
   }
 
-  return <div className={`app-shell mode-${view}`}>
+  function downloadSummary() {
+    const url = URL.createObjectURL(new Blob([summaryText], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'patrapilot-appointment-summary.txt';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+
+  function printSummary() {
+    const previous = document.body.dataset.patraPrint;
+    const reset = () => {
+      if (previous === undefined) delete document.body.dataset.patraPrint;
+      else document.body.dataset.patraPrint = previous;
+    };
+    window.addEventListener('afterprint', reset, { once: true });
+    document.body.dataset.patraPrint = 'summary';
+    try { window.print(); } catch { reset(); }
+  }
+
+  return <div className="app-shell mode-chat">
     <a className="skip-link" href="#content">Skip to content</a>
     <header className="topbar">
       <button className="wordmark" onClick={() => switchTab('Checklist')} aria-label="PatraPilot home"><PaperPlaneTilt size={29} weight="fill" aria-hidden="true" /> PatraPilot</button>
-      <nav className="view-switch" aria-label="Choose a version">
-        <button aria-pressed={view === 'guided'} disabled={state.busy} onClick={() => switchView('guided')}><ClipboardText size={18} /> Guided workspace</button>
-        <button aria-pressed={view === 'chat'} disabled={state.busy} onClick={() => switchView('chat')}><ChatCircleText size={18} /> Chat first</button>
-      </nav>
+      <p className="topbar-promise">Independent guidance. Official sources. Your next clear step.</p>
     </header>
     <main id="content" aria-busy={!!state.busy}>
-      {state.error && !modal && <div className="global-error" role="alert"><span>{state.error}</span><button className="icon-button" aria-label="Dismiss message" onClick={state.clearError}><X size={19} /></button></div>}
-      {state.notice && !state.error && !modal && view === 'guided' && <div className="global-notice" role="status" aria-atomic="true"><span>{state.notice}</span><button className="icon-button" aria-label="Dismiss message" onClick={state.clearNotice}><X size={19} /></button></div>}
-      {state.restoring ? <p className="restore-case" role="status">Opening your case…</p> : view === 'chat' ? <CaseChat state={state} documentNames={documentNames}
+      {state.error && modal && <div className="global-error" role="alert"><span>{state.error}</span><button className="icon-button" aria-label="Dismiss message" onClick={state.clearError}><X size={19} /></button></div>}
+      {state.restoring ? <p className="restore-case" role="status">Opening your case…</p> : <CaseChat state={state} documentNames={documentNames}
         nameOf={(type) => documentNames[type] || titleOf(type)} review={(document) => review(null, document)}
         renderSources={(items) => <Sources items={items} />} renderGuide={renderGuide}
-        renderChecklist={(attach) => <ChatChecklist state={state} upload={attach} />}
-        welcome={<WelcomeScene state={state} upload={upload} demo={demo} chat />} />
-      : !activeId ? <WelcomeScene state={state} upload={upload} demo={demo} /> : <>
-        <header className="guided-heading">
-          <div><h1>Prepare for your appointment</h1><CaseOverview caseData={state.caseData} report={state.report} /></div>
-          <button className="action secondary" type="button" onClick={upload} disabled={state.busy}><Plus size={18} /> Add document</button>
-        </header>
-        {tab !== 'Checklist' && renderGuide(upload)}
-        <nav className="case-tabs" aria-label="Case tools">
-          {sections.map((section) => <button type="button" key={section} aria-current={tab === section ? 'page' : undefined}
-            onClick={() => switchTab(section)}>{section === 'Consultation' ? 'Ask a question' : section}</button>)}
-          {tab === 'Checklist' && <button type="button" className="print-checklist" onClick={() => window.print()}><Printer size={18} /> Print</button>}
-        </nav>
-        {tab === 'Documents' ? <>
-        <Comparison caseData={state.caseData} report={state.report} focusIndex={focusIndex} setFocusIndex={setFocusIndex} upload={upload}
-          choose={review} checklist={() => switchTab('Checklist')} />
-        <DocumentList state={state} upload={upload} edit={(document) => review(null, document)} />
-        </> : tab === 'Checklist' ? <Checklist state={state} upload={upload} guide={renderGuide(upload)} /> : <Consultation state={state} />}
-      </>}
+        renderChecklist={(attach) => <ChatChecklist state={state} upload={attach} summaryText={summaryText}
+          includePersonalDetails={includeSummaryPersonalDetails}
+          setIncludePersonalDetails={(enabled) => setSummaryPersonalChoice({ caseId: activeId, enabled })}
+          downloadSummary={downloadSummary} printSummary={printSummary} readOnly={readOnlyDemo} />}
+        welcome={(attach, onRouteLand) => <WelcomeScene state={state} upload={attach} demo={demo} onRouteLand={onRouteLand} />}
+        checklistRequest={checklistRequest} />}
+      {summaryText && <section className="appointment-summary-print" aria-hidden="true"><h1>PatraPilot — appointment-day preparation summary</h1><pre>{summaryText}</pre></section>}
     </main>
-    <footer className="footer"><p>Independent passport preparation. Passport authorities decide document acceptance and issuance.</p>
-      {activeId && <button className="action inline" disabled={state.busy} onClick={async () => {
+    <footer className="footer"><p>Passport authorities make the final decision.</p>
+      {activeId && persistentService && !readOnlyDemo && <button className="action inline" disabled={state.busy} onClick={async () => {
         if (window.confirm('Delete this case, extracted details, and conversation?') && await state.deleteCase()) switchTab('Documents');
       }}>Delete case</button>}
     </footer>
-    {modal?.kind === 'upload' && <UploadDialog state={state} close={close} initialType={modal.type} after={() => { setModal(null); switchTab('Checklist'); }} />}
+    {modal?.kind === 'upload' && <UploadDialog state={state} close={close} initialType={modal.type} after={() => setModal(null)} />}
     {modal?.kind === 'review' && <ReviewDialog state={state} issue={modal.issue} document={modal.document} close={close} openChecklist={() => { close(); switchTab('Checklist'); }} />}
   </div>;
 }

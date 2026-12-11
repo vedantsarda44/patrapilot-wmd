@@ -1,0 +1,192 @@
+{
+  "review_id": "passport_name_and_regional_coverage_2026-11-28",
+  "reviewed_at": "2026-11-28",
+  "scope": [
+    "ordinary passport reissue applicant-name spelling and major change",
+    "parent-name corrections",
+    "spouse-name and marriage/divorce cases",
+    "published regional passport-office notes"
+  ],
+  "source_policy": {
+    "primary_sources_only": true,
+    "acceptance_inferred": false,
+    "gazette_universal_requirement": false,
+    "source_conflicts_preserved": true
+  },
+  "sources": [
+    {
+      "id": "GOV-02",
+      "title": "Instructions for Filling of Passport Application Form and Supplementary Form, Version 3.0",
+      "url_current_mirror": "https://services1.passportindia.gov.in/AppOnlineProject/pdf/ApplicationformInstructionBooklet-V3.0.pdf",
+      "url_archived_source": "https://www.passportindia.gov.in/AppOnlineProject/pdf/ApplicationformInstructionBooklet-V3.0.pdf",
+      "local_archive": "knowledge/raw_sources/ApplicationformInstructionBooklet-V3.0.pdf",
+      "retrieved_at": "2026-11-28",
+      "locator": "Table 2 D.1, (II) Re-issue, E. Change in Particulars, pp. 11-12; Table 3 docs 5, 6, 13, 14, 25, 33, 39, 40, 55, 56, 57, pp. 14-15",
+      "verification": "21-page official PDF archived and text-extracted; recorded in knowledge/sources.json"
+    },
+    {
+      "id": "GOV-NAME-ADVISOR",
+      "title": "Passport Seva Document Required for Re-issue of Passport",
+      "url": "https://www.passportindia.gov.in/psp/docAdvisor/reissuePassport",
+      "retrieved_at": "2026-11-28",
+      "locator": "Dynamic advisor page; Marriage, Divorce and Separated Case and Note sections",
+      "verification": "Live official page content checked; no visible publication date"
+    },
+    {
+      "id": "GOV-NAME-FAQ",
+      "title": "Passport Seva FAQs: Application Form",
+      "url": "https://www.passportindia.gov.in/psp/FaqApplicationForm",
+      "retrieved_at": "2026-11-28",
+      "locator": "Questions on printed name error, government employee major name change, surname change after marriage/divorce, and father/mother name change",
+      "verification": "Official page checked; search indexing reports an approximately four-month-old publish/crawl estimate, not a formal issue date"
+    },
+    {
+      "id": "GOV-NAME-OFFICES",
+      "title": "Passport Offices in India",
+      "url": "https://services1.passportindia.gov.in/psp/offices",
+      "retrieved_at": "2026-11-28",
+      "locator": "Passport Offices in India; jurisdictional office page note",
+      "verification": "Current official portal page"
+    },
+    {
+      "id": "GOV-NAME-MANUAL",
+      "title": "Compendium of Instructions / Guidelines Relating to Issue of Passports in India/Abroad",
+      "url": "https://mportal.passportindia.gov.in/pdf/Passport_Manual_16_Chapters_to_be_disclosed.pdf",
+      "retrieved_at": "2026-11-28",
+      "locator": "Chapter 3 §§3.2, 3.5-3.11, and 4.1-4.3 (parent-name change, including the Goa note)",
+      "verification": "Official-hosted PDF inspected; no visible publication/update date in copy; internal PIA guidance, not applicant-facing checklist"
+    },
+    {
+      "id": "GOV-NAME-RPO-BLR",
+      "title": "Regional Passport Office Bengaluru",
+      "url": "https://services1.passportindia.gov.in/psp/RPO/BengaluruRPO",
+      "retrieved_at": "2026-11-28",
+      "locator": "Important instructions for Applicants: Addition of Spouse Name in Re-issue Cases; Accuracy of Details",
+      "verification": "Official office page checked; page includes a PSK relocation notice effective 2026-10-05"
+    },
+    {
+      "id": "GOV-NAME-RPO-SURAT",
+      "title": "Regional Passport Office Surat",
+      "url": "https://services1.passportindia.gov.in/psp/RPO/SuratRPO",
+      "retrieved_at": "2026-11-28",
+      "locator": "Notice for applicants visiting POPSKs under RPO Surat, item 1",
+      "verification": "Official office page checked; index crawl estimate about three weeks before review; no notice-specific date visible"
+    },
+    {
+      "id": "GOV-NAME-RPO-KOTA",
+      "title": "RPO Kota Advisory",
+      "url": "https://services1.passportindia.gov.in/AppOnlineProject/pdf/KOTA_ADVISORY.pdf",
+      "retrieved_at": "2026-11-28",
+      "locator": "English advisory, item 14, parsed lines 41-51",
+      "verification": "Official-hosted PDF; no issue date visible in extracted content; index crawl estimate about ten months before review"
+    },
+    {
+      "id": "GOV-NAME-RPO-LKO",
+      "title": "Official Advisory: Passport Services & Procedures from RPO Lucknow",
+      "url": "https://www.passportindia.gov.in/AppOnlineProject/pdf/LKO_OFF_AD_REG_040126.pdf",
+      "retrieved_at": "2026-11-28",
+      "locator": "Section H, Re-issue of Passports, Change in Particulars row; H.1.2 Inclusion of Spouse Name",
+      "verification": "Official-hosted PDF; no issue date visible in extracted content; not treated as a universal checklist"
+    }
+  ],
+  "findings": [
+    {
+      "id": "applicant_spelling_vs_major",
+      "source": "GOV-02",
+      "locator": "Table 2 D.1 (II), E.4-E.5, p. 11",
+      "claim": "E.4 covers a phonetic spelling discrepancy between passport and documents that does not produce a total name change; E.5 is major change and lists docs 5, 13, 55, with Tatkaal unavailable.",
+      "handling": "A mismatch alone does not establish that the applicant requested a change or that E.4 applies. Separate current passport name, upload spellings, and stated desired passport name; ambiguous cases need human review."
+    },
+    {
+      "id": "parent_name_change",
+      "source": "GOV-02",
+      "locator": "Table 2 D.1 (II), E.14, p. 12; Table 3 docs 6, 39-40, pp. 14-15",
+      "claim": "A requested father/mother name change lists old passport, parent changed-name passport if available, or proof of parent name change; Tatkaal is unavailable.",
+      "handling": "Keep an upload mismatch distinct from a requested parent-name correction. FAQ says each such case is examined and may be refused."
+    },
+    {
+      "id": "parent_name_clerical_exception_manual",
+      "source": "GOV-NAME-MANUAL",
+      "locator": "Chapter 3 §4.1",
+      "claim": "The internal compendium says parent-name changes are normally not entertained and identifies parent’s own name change, evidenced clerical spelling error, and adoption cases for consideration.",
+      "handling": "Use only as a conflict/ambiguity indicator; do not promise correction or acceptance."
+    },
+    {
+      "id": "spouse_name_branches",
+      "source": "GOV-NAME-ADVISOR",
+      "locator": "Marriage, Divorce and Separated Case section",
+      "claim": "Addition/deletion/change of spouse-name field, applicant surname change due to marriage/divorce, and a full applicant-name change after marriage have distinct instructions.",
+      "handling": "Ask which particular field the applicant wants changed; do not combine spouse-name endorsement with applicant-name change."
+    },
+    {
+      "id": "gazette_not_universal",
+      "source": "GOV-02",
+      "locator": "Table 2 E.5, p. 11; Table 3 doc 13, p. 14",
+      "claim": "The major-change row references doc 13; doc 13 offers two local newspaper clippings or the concerned State Gazette, as applicable. FAQ separately lists a department Gazette plus fresh changed-name ID for government/public-sector/statutory-body employees seeking a major change.",
+      "handling": "Do not state a universal Gazette requirement. Keep applicant-group and case category explicit."
+    },
+    {
+      "id": "regional_naming_conventions",
+      "source": "GOV-NAME-MANUAL",
+      "locator": "Chapter 3 §3.7(c) (Tamil Nadu, Andhra Pradesh, Telangana, Maharashtra) and §4.3 (Goa) ",
+      "claim": "The compendium records patronymic/name-part rearrangement cautions for the named states and a Goa Portuguese/English name/parent-name note.",
+      "handling": "This manual is undated in the inspected copy and these details are not repeated in the current applicant booklet. Route affected cases to manual review."
+    }
+  ],
+  "regional_handling": [
+    {
+      "source": "GOV-NAME-RPO-BLR",
+      "locator": "Important instructions for Applicants",
+      "note": "For spouse-name addition on reissue, Bengaluru names a registered marriage certificate or duly completed Annexure J; it advises that online details match supporting documents. Office-specific."
+    },
+    {
+      "source": "GOV-NAME-RPO-SURAT",
+      "locator": "POPSK notice, item 1",
+      "note": "Surat says POPSKs under its jurisdiction do not accept most changes to personal particulars, except address and minor name changes; direct the relevant cases to PSK Surat. Does not define minor change."
+    },
+    {
+      "source": "GOV-NAME-RPO-KOTA",
+      "locator": "English advisory, item 14",
+      "note": "Kota publishes a similar POPSK routing exclusion, with address and minor-name exceptions. Office-specific and date not visible."
+    },
+    {
+      "source": "GOV-NAME-RPO-LKO",
+      "locator": "Section H, Change in Particulars row",
+      "note": "Lucknow’s advisory gives Gazette notification as a generic example for name change but does not distinguish case types or state alternatives; it is under-specified and not a universal rule."
+    }
+  ],
+  "conflicts_and_gaps": [
+    {
+      "id": "booklet_vs_manual_classification",
+      "sources": ["GOV-02", "GOV-NAME-MANUAL"],
+      "detail": "The current applicant booklet’s E.4 is narrowly phonetic, while the internal compendium §§3.5-3.8 classifies additional surname/name-part cases as minor and supplies regional exceptions. The manual copy has no visible update date; do not auto-classify cases where these differ."
+    },
+    {
+      "id": "marriage_divorce_faq_conflict",
+      "sources": ["GOV-02", "GOV-NAME-ADVISOR", "GOV-NAME-FAQ"],
+      "detail": "The FAQ says a female surname change due to marriage/divorce needs no additional document; the booklet and dynamic advisor list marriage certificate/Annexure J and, for some divorce cases, a divorce order/decree. Preserve the ambiguity by subcase."
+    },
+    {
+      "id": "regional_gazette_scope",
+      "sources": ["GOV-02", "GOV-NAME-FAQ", "GOV-NAME-RPO-LKO"],
+      "detail": "Booklet doc 13 permits newspaper clippings or State Gazette as applicable; government-employee FAQ names department Gazette and a fresh ID; Lucknow advisory gives only a generic Gazette example. No reviewed source supports a universal Gazette requirement."
+    },
+    {
+      "id": "older_official_booklet_mirrors",
+      "sources": ["GOV-02", "https://portal3.passportindia.gov.in/Online/pdf/ApplicationformInstructionBooklet-V3.0.pdf"],
+      "detail": "Official-hosted 18-page V3.0 copies show older page numbering/document references and differing spouse rows. Use the archived/current 21-page copy for this review; do not combine numbering across mirrors."
+    },
+    {
+      "id": "plain_upload_mismatch",
+      "sources": ["GOV-02", "GOV-NAME-ADVISOR", "GOV-NAME-FAQ"],
+      "detail": "No reviewed nationwide source gives a separate procedure for conflicting uploads when the applicant is not asking to change passport particulars, or says such conflict automatically qualifies as E.4. Keep unresolved and request clarification/manual review."
+    }
+  ],
+  "safe_review_rules": [
+    "Do not classify an upload mismatch as an applicant-requested name change without explicit intent.",
+    "Separate applicant name, parent name, spouse-name field, and post-issue printing-error requests.",
+    "Do not apply the Gazette route universally; preserve the exact row, applicant group, and alternatives.",
+    "Treat RPO/POPSK notices as local handling instructions, not nationwide substantive rules.",
+    "Do not infer document acceptance; official sources reserve competent-authority examination."
+  ]
+}
