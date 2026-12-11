@@ -10,7 +10,7 @@ Public Passport Seva reference PDFs are guarded so instructions, service charter
 
 ## Public hosted preview
 
-The Vercel preview uses the same chat UI with a separate **stateless, read-only API**. It answers general questions deterministically with source links and rebuilds one fixed fictional sample for each request. PatraPilot does not save the preview case or chat. Case edits, ratings, and file uploads are rejected; do not send identity documents or identity numbers to the hosted preview. General chat text is sent to the service to produce an answer, and hosting logs may follow separate platform retention. This preview is for product walkthroughs, not real applicant preparation or document handling.
+The intended Vercel preview uses the same chat UI with a separate **stateless, read-only API**. It answers general questions deterministically with source links and rebuilds one fixed fictional sample for each request. PatraPilot does not save the preview case or chat. Case edits, ratings, and file uploads are rejected; do not send identity documents or identity numbers to the hosted preview. General chat text is sent to the service to produce an answer, and hosting logs may follow separate platform retention. This preview is for product walkthroughs, not real applicant preparation or document handling. A public Vercel deployment has not yet been created.
 
 The Vercel FastAPI preset serves the Vite app from `frontend/dist`; `vercel.json` runs `npm --prefix frontend ci` and `npm --prefix frontend run build`. The FastAPI entrypoint is `api/index.py`. A deployment must be smoke-tested at `/api/health`, `/api/general-chat`, `/api/demo`, and the nested fictional case/report/chat routes before sharing its URL.
 
