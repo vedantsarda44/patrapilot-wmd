@@ -416,7 +416,7 @@ class Knowledge:
                 required.extend(["citizenship_basis", "non_ecr"])
                 if facts.get("non_ecr") == "yes":
                     required.append("non_ecr_basis")
-            return "partial", required, ["PatraPilot screens the current live Passport Seva Tatkaal page using direct facts and grouped self-reported answers. These answers are not independently verified and cannot establish eligibility. Confirm the complete route and remaining documents with the Passport Office."]
+            return "partial", required, ["This guidance uses the GOV-05 Passport Seva Tatkaal page snapshot retrieved on 5 December 2026; it does not check the live page. The 12 December spot-check returned no usable GOV-05 page text. These self-reported answers do not establish eligibility. Confirm current exclusions, unresolved conflicts and remaining documents with Passport Seva."]
         if facts["age"] < 18:
             scope = "partial" if facts["application_type"] == "fresh" else "out_of_scope"
             return scope, required, ["Minor cases use a separate, conditional checklist. Use the official Document Advisor for special family circumstances, police-verification requirements and any branch not covered here."]

@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 from backend.app.knowledge import Knowledge  # noqa: E402
 
 
-TODAY = date(2026, 12, 5)
+TODAY = date.today()
 AGES = (1, 7, 14, 15, 16, 17, 18, 21, 35, 50, 51, 65, 89)
 APPLICATIONS = ("fresh", "reissue")
 SCHEMES = ("normal", "tatkaal")
@@ -169,10 +169,19 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--count", type=int, default=10000)
     parser.add_argument("--seed", type=int, default=20261203)
-    parser.add_argument("--output", type=Path, default=ROOT / "simulations" / "rule_matrix_report_2026-12-05.json")
+    parser.add_argument("--today", type=date.fromisoformat, default=date.today(), metavar="YYYY-MM-DD",
+                        help="Scenario date for reproducible age and date-dependent cases (default: today).")
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.count < 1 or args.count > 100000:
         parser.error("--count must be between 1 and 100000")
+    if args.today > date.today():
+        parser.error("--today cannot be in the future")
+
+    global TODAY
+    TODAY = args.today
+    if args.output is None:
+        args.output = ROOT / "simulations" / f"rule_matrix_report_{TODAY.isoformat()}.json"
 
     knowledge = Knowledge(ROOT / "knowledge")
     verified = {key for key, source in knowledge.sources.items() if source.get("verification") == "verified"}

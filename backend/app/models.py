@@ -25,6 +25,11 @@ class RequestModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class ChatHistoryTurn(RequestModel):
+    role: Literal["user", "assistant"]
+    content: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
+
+
 class ProfileUpdate(RequestModel):
     fields: dict[FieldName, FieldValue | None] = Field(default_factory=dict)
 
@@ -42,6 +47,7 @@ class DocumentUpdate(ProfileUpdate):
 
 class MessageRequest(RequestModel):
     message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=3000)]
+    history: list[ChatHistoryTurn] | None = Field(default=None, max_length=6)
 
 
 class ExperienceRatingUpdate(RequestModel):

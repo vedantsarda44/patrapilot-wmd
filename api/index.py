@@ -162,10 +162,12 @@ def create_preview_app(knowledge=None, checklist=None, today=None):
             "experiment_mode": "unconfigured",
             "local_expert_preview": False,
             "case_encryption": "not_applicable",
+            "case_storage_mode": "stateless",
             "case_retention_days": 0,
             "upload_notice_version": UPLOAD_NOTICE_VERSION,
             "synthetic_only_uploads": True,
             "public_preview_read_only": True,
+            "read_only_demo_chat": True,
         }
 
     application.add_api_route("/health", health, methods=["GET"], include_in_schema=False)
@@ -232,7 +234,8 @@ def create_preview_app(knowledge=None, checklist=None, today=None):
 
     def chat_case(body: MessageRequest, case_id: str, authorization: str | None = Header(default=None)):
         case = authenticated_demo(case_id, authorization)
-        answer = checklist.consult(report_for(case), [], body.message)
+        history = [turn.model_dump() for turn in (body.history or [])]
+        answer = checklist.consult(report_for(case), history, body.message)
         answer["sources"] = knowledge.citations(answer["source_ids"])
         answer["experiment"] = None
         return answer
@@ -253,7 +256,8 @@ def create_preview_app(knowledge=None, checklist=None, today=None):
             today(),
             include_recommendations=False,
         )
-        answer = checklist.consult(report, [], body.message)
+        history = [turn.model_dump() for turn in (body.history or [])]
+        answer = checklist.consult(report, history, body.message)
         answer["sources"] = knowledge.citations(answer["source_ids"])
         answer["experiment"] = None
         return answer

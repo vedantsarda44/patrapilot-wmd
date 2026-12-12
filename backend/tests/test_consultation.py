@@ -33,6 +33,8 @@ def test_hosted_model_prompt_does_not_treat_source_ids_as_source_content():
     assert "Name or describe an accepted document only when that option and its qualifier" in normalized
     assert 'Reserve "must", "mandatory", and "required" for official requirements' in normalized
     assert "do not guess" in SYSTEM
+    assert "Do not open with generic pleasantries or acknowledgments" in normalized
+    assert "point to the relevant checklist section" in normalized
 
 
 def test_gemini_receives_case_evidence_boundary_and_only_cites_available_sources():
@@ -82,10 +84,33 @@ def test_checklist_followup_uses_the_last_topic_and_current_case():
     assert result["source_ids"] == ["GOV-08"]
 
 
+@pytest.mark.parametrize(("operator", "expected_next_step"), [
+    ("any", "Open Checklist to choose an option and review its conditions."),
+    ("all", "Use the full set shown in Checklist."),
+])
+def test_checklist_reply_is_action_led_without_relisting_all_document_options(operator, expected_next_step):
+    report = empty_report()
+    option_labels = ["Synthetic address record one", "Synthetic address record two", "Synthetic address record three"]
+    report["requirements"] = [{
+        "purpose": "present_address", "label": "Proof of present address", "status": "required",
+        "operator": operator, "note": "Use documents that show the current address.", "source_ids": ["GOV-06"],
+        "options": [{"label": label} for label in option_labels],
+    }]
+
+    result = LocalChecklist().consult(report, [], "Which documents should I bring for my current address?")
+
+    assert result["answer"].startswith("Start with Proof of present address.")
+    assert expected_next_step in result["answer"]
+    assert all(label not in result["answer"] for label in option_labels)
+    assert len(result["answer"].split()) <= 30
+    assert result["source_ids"] == ["GOV-06"]
+
+
 def test_checklist_greeting_asks_what_the_user_needs():
     result = LocalChecklist().consult(empty_report(), [], "Hey!")
 
-    assert result["answer"].startswith("Hi. What are you trying to sort out")
+    assert result["answer"].startswith("Hi! What are you trying to check?")
+    assert len(result["answer"].split()) <= 20
     assert result["source_ids"] == []
 
 
@@ -100,10 +125,11 @@ def test_non_ecr_status_is_answered_directly_with_official_sources_and_case_cont
     citations = Knowledge(Path(__file__).resolve().parents[2] / "knowledge").citations(result["source_ids"])
 
     assert result["answer"].startswith("Non-ECR means Emigration Check Not Required.")
-    assert "if no ECR status is printed on the passport's last page" in result["answer"]
-    assert "Qualifying for Non-ECR is a separate question" in result["answer"]
-    assert "Your case has Non-ECR marked Yes" in result["answer"]
+    assert "when no ECR status is printed on the last page" in result["answer"]
+    assert "Qualification is separate" in result["answer"]
+    assert "Your case records Non-ECR as Yes" in result["answer"]
     assert "Proof of address" not in result["answer"]
+    assert len(result["answer"].split()) <= 65
     assert result["source_ids"] == ["GOV-21", "GOV-09"]
     assert {source["id"] for source in citations} == {"GOV-21", "GOV-09"}
     assert all(source["url"].startswith(("https://www.passportindia.gov.in/", "https://services1.passportindia.gov.in/"))
@@ -114,10 +140,11 @@ def test_minor_two_photo_id_question_does_not_turn_anecdote_into_a_universal_rul
     result = LocalChecklist().consult(empty_report(), [], "Do all minors need two official photo IDs?")
     citations = Knowledge(Path(__file__).resolve().parents[2] / "knowledge").citations(result["source_ids"])
 
-    assert "do not establish a universal two-photo-ID rule" in result["answer"]
-    assert "Tatkaal reissue when the photo on a damaged passport is beyond clear recognition" in result["answer"]
-    assert "ordinary fresh-minor application" in result["answer"]
-    assert "ask which types and what each must show" in result["answer"]
+    assert "do not set a universal two-photo-ID rule" in result["answer"]
+    assert "Tatkaal reissue when a damaged-passport photo is beyond clear recognition" in result["answer"]
+    assert "not the ordinary fresh-minor route" in result["answer"]
+    assert "ask what each must show" in result["answer"]
+    assert len(result["answer"].split()) <= 100
     assert result["source_ids"] == ["GOV-02", "GOV-20", "GOV-22"]
     assert {source["id"] for source in citations} == {"GOV-02", "GOV-20", "GOV-22"}
 
@@ -129,12 +156,13 @@ def test_minor_annexure_d_attendance_and_parent_passport_police_verification_sta
     )
     citations = Knowledge(Path(__file__).resolve().parents[2] / "knowledge").citations(result["source_ids"])
 
-    assert "Annexure D signatures and physical attendance separately" in result["answer"]
-    assert "valid passport held by either parent with the spouse name endorsed" in result["answer"]
-    assert "furnish the marriage certificate" in result["answer"]
+    assert "Annexure D and attendance are separate" in result["answer"]
+    assert "valid parent passport with the spouse name endorsed" in result["answer"]
+    assert "provide a marriage certificate" in result["answer"]
     assert "issuance follows police verification" in result["answer"]
-    assert "do not establish why the office asked both parents in your appointment" in result["answer"]
-    assert "what it meant by 'NRD'" in result["answer"]
+    assert "do not explain why the office asked both parents" in result["answer"]
+    assert "what 'NRD' means" in result["answer"]
+    assert len(result["answer"].split()) <= 130
     assert result["source_ids"] == ["GOV-02", "GOV-22"]
     assert {source["id"] for source in citations} == {"GOV-02", "GOV-22"}
 
@@ -157,10 +185,11 @@ def test_recent_move_address_timeline_faq_distinguishes_current_proof_from_histo
     result = LocalChecklist().consult(empty_report(), [], question)
     citations = Knowledge(Path(__file__).resolve().parents[2] / "knowledge").citations(result["source_ids"])
 
-    assert "proof of your present address, regardless of how long you have lived there" in result["answer"]
-    assert "list every place you stayed during the previous year" in result["answer"]
-    assert "does not state that you must have lived in India for all 12 months" in result["answer"]
-    assert "case-specific request" in result["answer"]
+    assert "proof of your present address, however long you have lived there" in result["answer"]
+    assert "every place you stayed during the previous year" in result["answer"]
+    assert "does not say you must have lived in India for all 12 months" in result["answer"]
+    assert "ask which dated records it wants" in result["answer"]
+    assert len(result["answer"].split()) <= 70
     assert "Optional preparation from PatraPilot" not in result["answer"]
     assert result["source_ids"] == ["GOV-02", "GOV-06"]
     assert {source["id"] for source in citations} == {"GOV-02", "GOV-06"}
@@ -174,10 +203,12 @@ def test_recent_move_address_timeline_faq_distinguishes_current_proof_from_histo
 def test_travel_records_are_optional_context_not_residence_proof(question):
     result = LocalChecklist().consult(empty_report(), [], question)
 
-    assert "proof of your present address, regardless of how long you have lived there" in result["answer"]
+    assert "proof of your present address, however long you have lived there" in result["answer"]
     assert "Optional preparation from PatraPilot" in result["answer"]
-    assert "None of these establishes where you lived" in result["answer"]
+    assert "These records do not show where you lived" in result["answer"]
     assert "not a general passport requirement" in result["answer"]
+    assert "a replacement for current-address proof" in result["answer"]
+    assert len(result["answer"].split()) <= 150
     assert result["source_ids"] == ["GOV-02", "GOV-06"]
 
 
@@ -189,11 +220,11 @@ def test_general_current_address_question_does_not_trigger_the_year_timeline_faq
 
 
 @pytest.mark.parametrize(("question", "expected"), [
-    ("How long does a fresh passport take?", "up to 30 working days, excluding the police-verification period"),
-    ("How long for passport reissue when PV is required?", "up to 30 working days when it is required"),
+    ("How long does a fresh passport take?", "up to 30 working days after complete documents are received, excluding police verification"),
+    ("How long for passport reissue when PV is required?", "up to 30 when it is required; both exclude the verification period"),
     ("How long does a Tatkal passport take?", "up to 3 working days"),
-    ("What is the passport application processing time?", "Are you applying fresh, reissuing, or checking Tatkaal?"),
-    ("How long does police verification itself take for a passport?", "does not give a separate duration for police verification itself"),
+    ("What is the passport application processing time?", "Which route are you asking about?"),
+    ("How long does police verification itself take for a passport?", "gives no separate duration for verification itself"),
 ])
 def test_passport_service_timeline_faq_uses_conditional_charter_standards(question, expected):
     result = LocalChecklist().consult(empty_report(), [], question)
@@ -202,7 +233,7 @@ def test_passport_service_timeline_faq_uses_conditional_charter_standards(questi
     assert expected in result["answer"]
     assert ("not a delivery guarantee" in result["answer"]
             or "not delivery guarantees" in result["answer"]
-            or "I can't give you a reliable number" in result["answer"])
+            or "gives no separate duration for verification itself" in result["answer"])
     assert result["source_ids"] == ["GOV-28"]
     assert {source["id"] for source in citations} == {"GOV-28"}
 
@@ -223,7 +254,7 @@ def test_orcarouter_answers_passport_processing_time_without_a_provider_request(
 
     assert result["mode"] == "orcarouter"
     assert "up to 3 working days" in result["answer"]
-    assert "only if the applicant is eligible" in result["answer"]
+    assert "if you are eligible" in result["answer"]
     assert result["source_ids"] == ["GOV-28"]
 
 
@@ -238,8 +269,8 @@ def test_orcarouter_answers_address_timeline_faq_without_a_provider_request():
 
     assert result["mode"] == "orcarouter"
     assert "Optional preparation from PatraPilot" in result["answer"]
-    assert "None of these establishes where you lived" in result["answer"]
-    assert "case-specific request" in result["answer"]
+    assert "These records do not show where you lived" in result["answer"]
+    assert "Ask which dates and records the office wants" in result["answer"]
     assert result["source_ids"] == ["GOV-02", "GOV-06"]
 
 
@@ -252,13 +283,13 @@ def test_birth_certificate_faq_uses_the_exact_official_dob_cutoff(question):
     result = LocalChecklist().consult(empty_report(), [], question)
     citations = Knowledge(Path(__file__).resolve().parents[2] / "knowledge").citations(result["source_ids"])
 
-    assert "exact cutoff of 1 October 2023" in result["answer"]
+    assert "The DOB cutoff is 1 October 2023" in result["answer"]
     assert "not a broad 'born after 2000' cutoff" in result["answer"]
     assert "one of seven listed proof categories may be used" in result["answer"]
-    assert "on or after 1 October 2023, the specified birth certificate is required" in result["answer"]
+    assert "On or after 1 October 2023, the specified birth certificate is required" in result["answer"]
     assert "FAQ still asks about applicants born on or after 26 January 1989" in result["answer"]
     assert "does not reflect the later 2025 amendment" in result["answer"]
-    assert "does not decide a Tatkaal route or a name-change question" in result["answer"]
+    assert "does not decide a Tatkaal route or name-change question" in result["answer"]
     assert result["source_ids"] == ["GOV-07", "GOV-08", "GOV-11"]
     assert {source["id"] for source in citations} == {"GOV-07", "GOV-08", "GOV-11"}
 
@@ -281,7 +312,7 @@ def test_birth_certificate_faq_keeps_founder_backup_separate_and_optional():
     assert "Optional preparation from PatraPilot" in result["answer"]
     assert "not a national rule" in result["answer"]
     assert result["answer"].index("Optional preparation from PatraPilot") > result["answer"].index(
-        "For a person born before 1 October 2023"
+        "Before that date"
     )
     assert result["source_ids"] == ["GOV-07", "GOV-08", "GOV-11"]
 
@@ -304,7 +335,7 @@ def test_orcarouter_answers_birth_certificate_rule_without_a_provider_request():
         )
 
     assert result["mode"] == "orcarouter"
-    assert "exact cutoff of 1 October 2023" in result["answer"]
+    assert "The DOB cutoff is 1 October 2023" in result["answer"]
     assert "not a broad 'born after 2000' cutoff" in result["answer"]
     assert "Optional preparation from PatraPilot" in result["answer"]
     assert result["source_ids"] == ["GOV-07", "GOV-08", "GOV-11"]
@@ -313,7 +344,7 @@ def test_orcarouter_answers_birth_certificate_rule_without_a_provider_request():
 def test_question_without_birth_certificate_requirement_intent_does_not_trigger_dob_faq():
     result = LocalChecklist().consult(empty_report(), [], "What fields appear on a birth certificate?")
 
-    assert "exact cutoff of 1 October 2023" not in result["answer"]
+    assert "The DOB cutoff is 1 October 2023" not in result["answer"]
     assert result["source_ids"] != ["GOV-07", "GOV-08", "GOV-11"]
 
 
@@ -331,7 +362,7 @@ def test_name_part_faq_distinguishes_formatting_from_a_change_without_inventing_
 
     assert "full name as you want it printed" in result["answer"]
     assert "without adding or deleting words" in result["answer"]
-    assert "do not establish that a Gazette is required" in result["answer"]
+    assert "do not resolve an omitted middle name or establish that a Gazette is required" in result["answer"]
     assert "Passport Office decides acceptance" in result["answer"]
     assert "Unrelated proof" not in result["answer"]
     assert result["source_ids"] == ["GOV-02", "GOV-20"]
@@ -345,8 +376,8 @@ def test_parent_name_difference_is_not_misclassified_as_applicant_name_change():
     citations = Knowledge(Path(__file__).resolve().parents[2] / "knowledge").citations(result["source_ids"])
 
     assert "applicant's name and a parent's name are separate fields" in result["answer"]
-    assert "does not mean a different parent name on a school record or Aadhaar automatically counts" in result["answer"]
-    assert "cannot validate the relationship" in result["answer"]
+    assert "a difference in school or Aadhaar records does not by itself mean you are requesting that change" in result["answer"]
+    assert "cannot verify the relationship" in result["answer"]
     assert "Gazette is necessary or sufficient" in result["answer"]
     assert result["source_ids"] == ["GOV-02"]
     assert {source["id"] for source in citations} == {"GOV-02"}
@@ -379,9 +410,9 @@ def test_tatkaal_name_change_faq_exposes_the_official_source_conflict(question):
 
     assert "current Tatkaal page lists 'Any change in name' as ineligible" in result["answer"]
     assert "booklet shows specific name-related rows" in result["answer"]
-    assert "I can't confirm eligibility for yours" in result["answer"]
+    assert "I can't confirm yours" in result["answer"]
     assert "which name parts you want changed" in result["answer"]
-    assert "omitting a birth record does not answer the eligibility question" in result["answer"]
+    assert "omitting a birth record does not settle Tatkaal eligibility" in result["answer"]
     assert result["source_ids"] == ["GOV-02", "GOV-05", "GOV-20"]
     assert {source["id"] for source in citations} == {"GOV-02", "GOV-05", "GOV-20"}
 
@@ -396,7 +427,7 @@ def test_orcarouter_answers_tatkaal_name_conflict_without_a_provider_request():
         )
 
     assert result["mode"] == "orcarouter"
-    assert "omitting a birth record does not answer the eligibility question" in result["answer"]
+    assert "omitting a birth record does not settle Tatkaal eligibility" in result["answer"]
     assert result["source_ids"] == ["GOV-02", "GOV-05", "GOV-20"]
 
 
@@ -442,10 +473,10 @@ def test_non_ecr_eligibility_does_not_treat_a_class_10_claim_as_verified():
 
     result = LocalChecklist().consult(report, [], "I took the Class 10 exam; am I eligible for Non-ECR?")
 
-    assert result["answer"].startswith("If you're using the education route, Passport Seva lists matriculation or above")
+    assert result["answer"].startswith("For the education route, check for matriculation or higher")
     assert "Matriculation or Higher Educational Pass Certificate" in result["answer"]
-    assert "doesn't tell me whether that qualifying certificate is present" in result["answer"]
-    assert "case lists education as the Non-ECR basis" in result["answer"]
+    assert "Sitting or passing Class 10 alone does not show that certificate is present" in result["answer"]
+    assert "case records education as the Non-ECR basis" in result["answer"]
     assert result["source_ids"] == ["GOV-21", "GOV-09"]
 
 
@@ -458,13 +489,15 @@ def test_non_ecr_document_question_lists_official_routes_without_verifying_the_c
 
     result = LocalChecklist().consult(report, [], "Which documents prove Non-ECR eligibility?")
 
-    assert result["answer"].startswith("Passport Seva lists separate Non-ECR routes")
-    assert "matriculation or higher education from a recognized Board or University" in result["answer"]
-    assert "on reissue after turning 18" in result["answer"]
+    assert result["answer"].startswith("Non-ECR depends on the category.")
+    assert "recognized-Board matriculation or higher education" in result["answer"]
+    assert "after turning 18, a reissue needs proof of an eligible Non-ECR category or ECR applies" in result["answer"]
     assert "Advance tax alone is not enough" in result["answer"]
-    assert "The linked Passport Seva table has each route's exact conditions" in result["answer"]
+    assert "NIL income-tax return does not qualify" in result["answer"]
+    assert "Check Passport Seva's linked table for exact conditions" in result["answer"]
     assert "form answer does not verify eligibility" in result["answer"]
-    assert "case lists education as the Non-ECR basis" in result["answer"]
+    assert "case records education as the Non-ECR basis" in result["answer"]
+    assert len(result["answer"].split()) < 180
     assert result["source_ids"] == ["GOV-21", "GOV-09"]
 
 
@@ -476,11 +509,11 @@ def test_non_ecr_document_question_lists_official_routes_without_verifying_the_c
 def test_non_ecr_age_over_50_question_explains_source_and_conservative_intake_cutoff(question):
     result = LocalChecklist().consult(empty_report(), [], question)
 
-    assert result["answer"].startswith("Passport Seva lists a Non-ECR category for ‘all persons above the age of 50 years.’")
+    assert result["answer"].startswith("Passport Seva lists the category as 'all persons above the age of 50 years.'")
     assert "authorized birth certificate" in result["answer"]
     assert "recognized-Board certificate" in result["answer"]
     assert "completed age 51+" in result["answer"]
-    assert "not a separate Passport Seva rule" in result["answer"]
+    assert "not a Passport Seva rule" in result["answer"]
     assert "does not verify eligibility or promise acceptance" in result["answer"]
     assert result["source_ids"] == ["GOV-21", "GOV-09"]
 
@@ -498,17 +531,17 @@ def test_non_ecr_age_followup_inherits_the_previous_non_ecr_topic():
 def test_ecr_change_question_uses_the_official_reissue_route():
     result = LocalChecklist().consult(empty_report(), [], "How do I change ECR status on my passport?")
 
-    assert result["answer"].startswith("Passport Seva says to change ECR status, apply for a passport re-issue")
+    assert result["answer"].startswith("To change ECR status, Passport Seva says to apply for reissue")
     assert "at a PSK or POPSK of your choice" in result["answer"]
-    assert "does not confirm that you qualify" in result["answer"]
+    assert "does not confirm qualification or guarantee issuance" in result["answer"]
     assert result["source_ids"] == ["GOV-21", "GOV-09"]
 
 
 def test_mixed_ecr_change_and_documents_question_leads_with_the_reissue_route():
     result = LocalChecklist().consult(empty_report(), [], "How do I remove ECR and what documents are needed?")
 
-    assert result["answer"].startswith("Passport Seva says to change ECR status, apply for a passport re-issue")
-    assert "documents depend on the Non-ECR category" in result["answer"]
+    assert result["answer"].startswith("To change ECR status, Passport Seva says to apply for reissue")
+    assert "documents depend on the Non-ECR category you claim" in result["answer"]
     assert result["source_ids"] == ["GOV-21", "GOV-09"]
 
 

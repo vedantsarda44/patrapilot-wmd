@@ -3,6 +3,16 @@ import { uploadNoticeFields } from "./uploadNotice.js";
 
 const SESSION_KEY = "patrapilot.case-session.v1";
 
+export function clearStoredCaseSession(storage, key = SESSION_KEY) {
+  if (!storage || typeof storage.removeItem !== "function") return false;
+  try {
+    storage.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function readStoredSession() {
   if (typeof window === "undefined") return null;
   try {
@@ -62,6 +72,24 @@ function publicCase(response) {
   return caseData;
 }
 
+export function boundedChatHistory(history) {
+  if (!Array.isArray(history)) return [];
+  return history
+    .filter((turn) =>
+      (turn?.role === "user" || turn?.role === "assistant") &&
+      typeof turn?.content === "string" &&
+      turn.content.trim(),
+    )
+    .slice(-6)
+    .map((turn) => ({ role: turn.role, content: turn.content.trim().slice(0, 1000) }));
+}
+
+export function chatRequestPayload(message, history) {
+  const payload = { message };
+  if (history !== undefined) payload.history = boundedChatHistory(history);
+  return payload;
+}
+
 export function useCase() {
   const [initialSession] = useState(readStoredSession);
   const sessionRef = useRef(initialSession);
@@ -85,7 +113,7 @@ export function useCase() {
       if (session) {
         window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
       } else {
-        window.sessionStorage.removeItem(SESSION_KEY);
+        clearStoredCaseSession(window.sessionStorage);
       }
     } catch {
       // Keep the session in memory for this tab if storage is unavailable.
@@ -418,7 +446,7 @@ export function useCase() {
   );
 
   const ask = useCallback(
-    (message) =>
+    (message, history) =>
       runAction({
         work: async (signal) => {
           if (typeof message !== "string" || !message.trim()) {
@@ -427,7 +455,7 @@ export function useCase() {
           const session = requireSession();
           return apiRequest(`/api/cases/${encodeURIComponent(session.id)}/chat`, {
             method: "POST",
-            json: { message: message.trim() },
+            json: chatRequestPayload(message.trim(), history),
             session,
             signal,
             caseScoped: true,
@@ -438,7 +466,7 @@ export function useCase() {
   );
 
   const askGeneral = useCallback(
-    (message) =>
+    (message, history = []) =>
       runAction({
         refresh: false,
         work: async (signal) => {
@@ -447,7 +475,7 @@ export function useCase() {
           }
           return apiRequest("/api/general-chat", {
             method: "POST",
-            json: { message: message.trim() },
+            json: chatRequestPayload(message.trim(), history),
             signal,
           });
         },
@@ -501,6 +529,17 @@ export function useCase() {
 
   const clearError = useCallback(() => setError(null), []);
   const clearNotice = useCallback(() => setNotice(null), []);
+  const resetToWelcome = useCallback(() => {
+    actionSequenceRef.current += 1;
+    activeControllerRef.current?.abort();
+    activeControllerRef.current = null;
+    clearSessionState();
+    setBusy(false);
+    setRestoring(false);
+    setActivity(null);
+    setError(null);
+    setNotice(null);
+  }, [clearSessionState]);
 
   useEffect(() => {
     const healthController = new AbortController();
@@ -565,5 +604,6 @@ export function useCase() {
     deleteCase,
     clearError,
     clearNotice,
+    resetToWelcome,
   };
 }

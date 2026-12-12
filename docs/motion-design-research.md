@@ -1,6 +1,8 @@
 # PatraPilot motion design research
 
-Reviewed 6 December 2026. The existing reference set was collected with the pinned local Crawl4AI workflow. This turn rechecked the core browser guidance through hosted Crawl4AI because the Firecrawl-local research agent was cloud-disabled and the pinned CLI did not respond within its check window. These are motion/design references, not passport-policy sources.
+> **Archive note — superseded 12 December 2026:** the globe-and-plane arrival described below is not the current interface. The current original folio-to-question/source-cue motion is documented in [the UI/UX reference brief](uiux-reference-brief.md). The references below record research that informed the earlier route concept; they are not the current implementation spec.
+
+Reviewed 6 December 2026. These are browser implementation references, not passport-policy sources.
 
 ## References and useful findings
 
@@ -13,7 +15,7 @@ Reviewed 6 December 2026. The existing reference set was collected with the pinn
 
 The inspected amCharts demo loops its route and exposes a more interactive map. PatraPilot uses a short one-shot route as an opening transition, then folds it into the actual conversation. The applicant's question prompts and composer remain the functional focus; the route does not gate the chat. This avoids borrowing a map's persistent exploration behavior for a document-preparation workflow.
 
-## Product decisions
+## Superseded implementation snapshot (6 December)
 
 The dotted globe, graticule, orbit and amber path remain a fixed illustration. A paper-plane marker follows the route; after it reaches the India endpoint, an SVG line carries the arrival into a transient PatraPilot greeting. The welcome then compresses into the settled chat header with starter questions and the live composer. A compact, still globe remains beside the greeting after the flight, so the opening visual does not disappear from the product once it settles. The globe animation runs for 2.6 seconds, followed by a brief 1.42-second transition. A skip control opens the chat immediately and a replay control is available afterward. Reduced motion skips the sequence and presents the settled chat. This is not calculated from applicant location or itinerary and does not express any passport-office decision.
 

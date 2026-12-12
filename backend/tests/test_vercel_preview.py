@@ -8,6 +8,8 @@ def test_vercel_prefixed_routes_reach_stateless_preview_and_spa_fallback():
         health = client.get("/api/health")
         assert health.status_code == 200
         assert health.json()["public_preview_read_only"] is True
+        assert health.json()["case_storage_mode"] == "stateless"
+        assert health.json()["read_only_demo_chat"] is True
         assert health.json()["case_retention_days"] == 0
         assert health.headers["cache-control"] == "no-store"
 
@@ -15,6 +17,20 @@ def test_vercel_prefixed_routes_reach_stateless_preview_and_spa_fallback():
         assert general.status_code == 200, general.text
         assert general.json()["sources"]
         assert "Non-ECR" in general.json()["answer"]
+
+        prior_question = "I am checking Non-ECR eligibility."
+        first_turn = client.post("/api/general-chat", json={"message": prior_question})
+        assert first_turn.status_code == 200, first_turn.text
+        followup = client.post("/api/general-chat", json={
+            "message": "What proof do I need if I am above age 50?",
+            "history": [
+                {"role": "user", "content": prior_question},
+                {"role": "assistant", "content": "I can explain which proof applies."},
+            ],
+        })
+        assert followup.status_code == 200, followup.text
+        assert "all persons above the age of 50 years" in followup.json()["answer"]
+        assert "authorized birth certificate" in followup.json()["answer"]
 
         browser_headers = {"Accept": "text/html"}
         home = client.get("/", headers=browser_headers)
@@ -41,9 +57,21 @@ def test_vercel_prefixed_demo_nested_routes_and_read_only_gate():
         base = f"/api/cases/{demo['id']}"
         case = client.get(base, headers=headers)
         report = client.get(f"{base}/report", headers=headers)
-        chat = client.post(f"{base}/chat", headers=headers, json={"message": "What should I check first?"})
-        assert case.status_code == report.status_code == chat.status_code == 200
+        first_chat = client.post(f"{base}/chat", headers=headers,
+                                 json={"message": "What about my date of birth?"})
+        chat = client.post(f"{base}/chat", headers=headers, json={
+            "message": "What should I bring?",
+            "history": [
+                {"role": "user", "content": "What about my date of birth?"},
+                {"role": "assistant", "content": "The records show two different dates."},
+            ],
+        })
+        assert case.status_code == report.status_code == first_chat.status_code == chat.status_code == 200
         assert report.json()["findings"]
+        assert "2001-04-19" in first_chat.json()["answer"]
+        assert "2001-04-20" in first_chat.json()["answer"]
+        assert "Proof of date of birth" in chat.json()["answer"]
+        assert "Proof of address" not in chat.json()["answer"]
         assert chat.json()["experiment"] is None
         assert client.get(base).status_code == 404
 
@@ -61,3 +89,17 @@ def test_vercel_prefixed_demo_nested_routes_and_read_only_gate():
         unchanged = client.get(base, headers=headers)
         assert unchanged.status_code == 200
         assert unchanged.json()["messages"] == []
+
+
+def test_vercel_preview_rejects_history_over_the_client_bounds():
+    invalid_histories = [
+        [{"role": "user", "content": "topic"}] * 7,
+        [{"role": "system", "content": "not an allowed role"}],
+        [{"role": "user", "content": "x" * 1001}],
+    ]
+    with TestClient(create_preview_app()) as client:
+        for history in invalid_histories:
+            response = client.post("/api/general-chat", json={
+                "message": "What should I bring?", "history": history,
+            })
+            assert response.status_code == 422

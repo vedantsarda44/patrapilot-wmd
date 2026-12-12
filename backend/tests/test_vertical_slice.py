@@ -22,7 +22,12 @@ def specimen(*rows):
 
 
 @pytest.fixture
-def client(tmp_path):
+def client(tmp_path, monkeypatch):
+    # Upload tests use fictional fixtures and explicitly opt into the local
+    # document pipeline so they exercise extraction behavior.
+    monkeypatch.setenv("PATRA_ENV", "development")
+    monkeypatch.setenv("PATRA_REAL_DOCUMENTS_ENABLED", "1")
+    monkeypatch.setenv("PATRA_PRIVACY_REVIEWED", "1")
     with TestClient(create_app(tmp_path / "cases.sqlite3", today=lambda: date(2026, 11, 28),
                                experiment=SimpleNamespace(mode="unconfigured"))) as api:
         yield api
@@ -33,6 +38,23 @@ def create(client, fields=None):
     assert response.status_code == 201, response.text
     body = response.json()
     return f"/api/cases/{body['id']}", {"Authorization": f"Bearer {body['token']}"}
+
+
+def test_case_token_cannot_read_or_mutate_another_case(client):
+    first_path, first_auth = create(client, {"applicant_name": "Synthetic Birch"})
+    second_path, second_auth = create(client, {"applicant_name": "Synthetic Cedar"})
+
+    denied = client.get(first_path, headers=second_auth)
+    assert denied.status_code == 404
+    denied_update = client.patch(first_path + "/profile", headers=second_auth,
+                                 json={"fields": {"applicant_name": "Synthetic Changed"}})
+    assert denied_update.status_code == 404
+
+    first = client.get(first_path, headers=first_auth)
+    second = client.get(second_path, headers=second_auth)
+    assert first.status_code == second.status_code == 200
+    assert first.json()["profile"]["applicant_name"]["value"] == "Synthetic Birch"
+    assert second.json()["profile"]["applicant_name"]["value"] == "Synthetic Cedar"
 
 
 def tatkaal_clear_fields(dob, application_type="fresh", **overrides):
@@ -284,6 +306,20 @@ def test_tatkaal_document_count_excludes_last_passport_on_fresh(client, dob, cou
     assert any(item["purpose"] == "date_of_birth" for item in report["requirements"])
     assert not report["eligibility"]
     assert {source["id"] for source in group["sources"]} == {"GOV-05", "GOV-18", "GOV-19"}
+
+
+def test_tatkaal_minor_reissue_options_include_last_passport_only_from_minor_list(client):
+    path, auth = create(client, tatkaal_clear_fields(
+        "2012-02-14", "reissue", reissue_reason="expiry"
+    ))
+    report = client.get(path + "/report", headers=auth).json()
+
+    group = next(item for item in report["requirements"]
+                 if item["purpose"] == "tatkaal_additional_documents")
+    option_numbers = {option["number"] for option in group["options"]}
+    assert group["minimum"] == 2
+    assert option_numbers == {1, 2, 3, 4, 5, 6}
+    assert next(option for option in group["options"] if option["number"] == 6)["type"] == "old_passport"
 
 
 def test_tatkaal_explicit_relative_change_is_reissue_exclusion(client):
@@ -631,6 +667,20 @@ def test_over_limit_and_invalid_uploads_do_not_mutate_case(client):
     assert not client.get(path, headers=auth).json()["documents"]
 
 
+def test_unsupported_document_type_does_not_mutate_case(client):
+    path, auth = create(client)
+    response = client.post(path + "/documents", headers=auth,
+                           data={"upload_notice_acknowledged": "true",
+                                 "upload_notice_version": UPLOAD_NOTICE_VERSION,
+                                 "document_type": "synthetic_unknown_type"},
+                           files={"file": ("specimen.pdf", specimen("Applicant Name: Fictional Person"),
+                                           "application/pdf")})
+
+    assert response.status_code == 422
+    assert "unsupported document_type" in response.json()["detail"].casefold()
+    assert client.get(path, headers=auth).json()["documents"] == []
+
+
 def test_upload_requires_current_notice_acknowledgement(client):
     path, auth = create(client)
     files = {"file": ("fictional.pdf", specimen("Applicant Name: Fictional Person"), "application/pdf")}
@@ -810,7 +860,12 @@ def test_public_preview_is_read_only_and_general_chat_is_stateless(tmp_path, mon
         assert api.patch(path + "/profile", headers=auth,
                          json={"fields": {"applicant_name": "Should Not Persist"}}).status_code == 403
         assert api.put(path + "/experience-rating", headers=auth, json={"rating": 5}).status_code == 403
-        assert api.post(path + "/chat", headers=auth, json={"message": "Never send this to hosted AI."}).status_code == 403
+        demo_chat = api.post(path + "/chat", headers=auth,
+                             json={"message": "What should I do about the date of birth difference?"})
+        assert demo_chat.status_code == 200, demo_chat.text
+        assert "2001-04-19" in demo_chat.json()["answer"]
+        assert "2001-04-20" in demo_chat.json()["answer"]
+        assert demo_chat.json()["sources"]
         assert api.patch(path + f"/documents/{document_id}", headers=auth,
                          json={"fields": {"applicant_name": "Edited"}}).status_code == 403
         assert api.delete(path + f"/documents/{document_id}", headers=auth).status_code == 403
@@ -898,7 +953,11 @@ def test_optional_preparation_is_gated_by_exposed_expert_assignment(tmp_path, va
     ("2001-04-19", True, "fresh-dob-pre-cutoff"),
     ("2023-10-01", False, "fresh-dob-from-cutoff"),
 ])
-def test_fixture_expert_birth_backup_needs_an_official_dob_alternative(tmp_path, dob, has_backup, group_id):
+def test_fixture_expert_birth_backup_needs_an_official_dob_alternative(
+        tmp_path, monkeypatch, dob, has_backup, group_id):
+    monkeypatch.setenv("PATRA_ENV", "development")
+    monkeypatch.setenv("PATRA_REAL_DOCUMENTS_ENABLED", "1")
+    monkeypatch.setenv("PATRA_PRIVACY_REVIEWED", "1")
     app = create_app(tmp_path / "fixture.sqlite3", today=lambda: date(2026, 11, 28),
                      experiment=ExperimentClient(mode="fixture", fixture_variant="expert"))
     fields = tatkaal_clear_fields(dob, applicant_name="Synthetic Applicant Cedar")

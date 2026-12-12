@@ -1,6 +1,6 @@
 # Current local product walkthrough
 
-**Updated:** 6 December 2026  
+**Updated:** 12 December 2026
 **Purpose:** Record a concise, truthful walkthrough of the current chat-first local product.
 
 This is a walkthrough script, not a recorded video. It describes the local deterministic build. There is no active Flagsmith experiment or current public deployment.
@@ -16,11 +16,11 @@ This is a walkthrough script, not a recorded video. It describes the local deter
 
 | Show | Say |
 |---|---|
-| Open the welcome screen. Let the folio travel across the globe and the route line flow into the chat. Select **What does Non-ECR status mean?** | “The folio and line carry the welcome into the conversation, then the chat gives you useful starting questions right away. A new applicant may not know what Non-ECR means, so PatraPilot explains it in plain language, separates the passport marking from category-based eligibility, and links the official sources.” |
-| After the welcome settles, choose **Walk through a sample case**. Show the fixed read-only case and its two document records. | “The sample action stays available in the chat after the opening animation. This fictional case has two different birth dates. PatraPilot keeps the extracted values tied to their document origins and asks the applicant to check the originals rather than deciding which record is correct.” |
+| Open the welcome screen. Let the application and receipt resolve into a question card and source cue. Select **What does Non-ECR status mean?** | “The document folio connects directly into the question and source cue; the composer is ready immediately. A new applicant may not know what Non-ECR means, so PatraPilot explains it in plain language, separates the passport marking from category-based eligibility, and links the official sources.” |
+| Choose **Open the fictional sample**. Show the fixed read-only case and its two document records. | “The sample action stays available in the chat after the welcome. This fictional case has two different birth dates. PatraPilot keeps the extracted values tied to their document origins and asks the applicant to check the originals rather than deciding which record is correct.” |
 | Ask **What should I check first about the birth-date difference?** Show the answer, sources, and the relevant checklist group. | “The answer uses the current case, narrows to the date-of-birth issue, and points to the official checklist. A possible document match is only for review; it is not a promise of acceptance.” |
 | Ask **My 10th certificate omits my middle name. Is a Gazette always required?** Show the answer and official source links. | “The chat distinguishes the name the applicant wants printed from differences among records. It explains the booklet and Manual examples, but does not turn a mismatch into a mandatory Gazette or decide the route.” |
-| Expand the case rail's optional preparation section if the synthetic case has an applicable recommendation. | “Founder experience appears as optional PatraPilot preparation. It does not change the official checklist or make the recommendation mandatory.” |
+| Expand the case rail's optional preparation section if the synthetic case has an applicable recommendation. | “This is a separate optional preparation note. It is experience-derived, not an official requirement, and it does not change the checklist.” |
 | Show the final authority note and, if desired, delete the fictional case. | “Passport authorities decide which documents they accept and whether a passport is issued. The local case can be deleted when the review is complete.” |
 
 ## Claims to avoid

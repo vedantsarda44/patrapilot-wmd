@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  ArrowCounterClockwise, ArrowRight, ArrowUpRight, Check, ClipboardText, FileText, PaperPlaneTilt,
+  ArrowRight, ArrowUpRight, Check, ClipboardText, FileText, PaperPlaneTilt,
   DownloadSimple, Plus, Printer, ShieldCheck, Trash, UploadSimple, WarningCircle, X,
 } from '@phosphor-icons/react';
 import '@fontsource-variable/outfit/wght.css';
@@ -10,9 +10,10 @@ import { useCase } from './useCase';
 import { CaseChat, fileAccept } from './CaseChat';
 import { ExperienceRating } from './ExperienceRating';
 import { QuestionPresets } from './chatQuestions';
-import { nextAction } from './caseWorkflow';
+import { nextAction, nextActionSources } from './caseWorkflow';
 import { buildPreparationSummary, isSummaryPersonalChoiceEnabled } from './preparationSummary.js';
-import { PassportGlobe } from './PassportGlobe';
+import { PassportArrival } from './PassportGlobe';
+import { chatModeIsConfirmed, hasEncryptedCaseStore, isReadOnlyPreview, isStatelessPreview } from './previewMode';
 import './style.css';
 import './workflow.css';
 import './chat-questions.css';
@@ -82,10 +83,6 @@ function titleOf(value) {
   return value ? value.replaceAll('_', ' ').replace(/^[a-z]/, (char) => char.toUpperCase()) : 'Document';
 }
 
-function healthCheckSucceeded(health) {
-  return health?.status === 'ok';
-}
-
 function positiveRetentionDays(health) {
   const days = health?.case_retention_days;
   return typeof days === 'number' && Number.isFinite(days) && days > 0 ? days : null;
@@ -117,13 +114,14 @@ function recordSources(list = []) {
 function Sources({ items = [] }) {
   const references = recordSources(items);
   if (!references.length) return null;
-  return <ul className="sources" aria-label="Official sources">
+  return <div className="source-list"><span className="sources-label">Official sources</span><ul className="sources">
     {references.map((source) => <li key={source.id}>
       <a href={source.url} target="_blank" rel="noreferrer" title={source.locator}>
-        {source.title} <ArrowUpRight size={14} aria-hidden="true" />
+        <span className="source-id">{source.id}</span><span>{source.title}</span><ArrowUpRight size={14} aria-hidden="true" />
       </a>
+      {source.locator && <details className="source-locator"><summary>Reference note</summary><p>{source.locator}</p></details>}
     </li>)}
-  </ul>;
+  </ul></div>;
 }
 
 function Sheet({ name, fields, rows, highlighted, side }) {
@@ -211,15 +209,20 @@ function UploadDialog({ state, close, after, initialType }) {
   const [file, setFile] = useState(null);
   const [type, setType] = useState(initialType || '');
   const [privacyConsent, setPrivacyConsent] = useState(false);
-  const healthConfirmed = healthCheckSucceeded(state.health);
-  const statelessPreviewFlag = state.health?.public_preview_read_only === true;
-  const statelessPreview = healthConfirmed && statelessPreviewFlag;
-  const uploadsDisabled = !healthConfirmed || statelessPreviewFlag || state.health?.synthetic_only_uploads !== false;
+  const modeConfirmed = chatModeIsConfirmed(state.health);
+  const developmentCheckout = import.meta.env.DEV;
+  const readOnlyPreview = isReadOnlyPreview(state.health);
+  const statelessPreview = isStatelessPreview(state.health);
+  const encryptedCaseStore = hasEncryptedCaseStore(state.health);
+  const uploadsDisabled = developmentCheckout || !modeConfirmed || readOnlyPreview || state.health?.synthetic_only_uploads !== false;
+  const fictionalOnlyMode = developmentCheckout || readOnlyPreview || state.health?.synthetic_only_uploads !== false;
   const retentionDays = positiveRetentionDays(state.health);
-  const uploadHandling = !healthConfirmed ? 'Upload safeguards and storage details are not confirmed; file uploads are paused.'
+  const uploadHandling = !modeConfirmed ? 'Service and preview mode are not confirmed; file uploads are paused.'
+    : fictionalOnlyMode ? 'This mode is for fictional or public-source material only. User file uploads are disabled; do not select identity documents or enter identity numbers.'
     : statelessPreview ? 'File uploads are off. The fixed fictional sample is rebuilt for each request.'
-      : uploadsDisabled ? 'This preview blocks document uploads before parsing; the built-in fictional example was created inside the app.'
-        : `The file is sent to the PatraPilot service at ${window.location.host} for extraction. Original bytes are not saved in the case record.`;
+      : readOnlyPreview ? 'The fixed fictional sample is read-only; file uploads are off in this preview.'
+        : uploadsDisabled ? 'This preview blocks uploaded documents; the built-in fictional example uses fictional files.'
+        : `The browser sends the file to ${window.location.host}/api for extraction; a proxy or host may route it to the configured API service. Original bytes pass through API memory during extraction and are not saved to the encrypted case payload.`;
   const available = new Map(Object.entries(documentNames));
   for (const group of state.report?.requirements || []) {
     for (const option of group.options) if (!available.has(option.type)) available.set(option.type, option.label);
@@ -233,7 +236,7 @@ function UploadDialog({ state, close, after, initialType }) {
   return <Modal title="Add a document" close={close}>
     <form className="modal-form" onSubmit={submit}>
       <label className="file-picker"><UploadSimple size={28} weight="duotone" />
-        <span>{uploadsDisabled ? (healthConfirmed ? 'Uploads are turned off in this preview' : 'Upload safeguards are not confirmed') : 'Choose a PDF or image'}</span>
+        <span>{uploadsDisabled ? (!modeConfirmed ? 'Upload and privacy mode are not confirmed' : fictionalOnlyMode ? 'Fictional/public-source material only · user uploads disabled' : 'Uploads are turned off in this preview') : 'Choose a PDF or image'}</span>
         <span className="muted">Up to 8 MiB</span>
         <input required type="file" accept={fileAccept} disabled={state.busy || uploadsDisabled}
           onChange={(event) => { setFile(event.target.files[0]); setPrivacyConsent(false); }} />
@@ -243,33 +246,36 @@ function UploadDialog({ state, close, after, initialType }) {
         {Array.from(available, ([key, name]) => <option key={key} value={key}>{name}</option>)}
       </select></label>
       <section className="privacy-disclosure" aria-label="How document data is handled">
-        {uploadsDisabled && <p><strong>{!healthConfirmed ? 'Upload and storage safeguards are not confirmed yet.' : statelessPreview ? 'Uploads are off.' : 'Uploads are off in this hosted preview.'}</strong> {statelessPreview
-          ? 'The fixed fictional sample is rebuilt for each request. PatraPilot does not save its case or chat. Do not send identity documents or identity numbers to this preview.'
-          : !healthConfirmed ? 'Do not send identity documents until the service handling is confirmed.'
-            : 'Use the preloaded fictional example; do not send identity documents to this server.'}</p>}
-        {!uploadsDisabled && <p>Your file is sent to the PatraPilot service at <strong>{window.location.host}</strong> for extraction. Original bytes are not saved in the case record. {retentionDays
-          ? `Extracted details and chat are encrypted and expire after ${retentionDays} days without activity. You can delete the live case sooner.`
-          : 'Extracted details and chat are encrypted while stored. You can delete the live case sooner.'}</p>}
+        {uploadsDisabled && <p><strong>{!modeConfirmed ? 'Upload and storage safeguards are not confirmed yet.' : fictionalOnlyMode ? 'Use fictional or public-source materials only.' : 'Uploads are off in this preview.'}</strong> {!modeConfirmed
+          ? 'Do not send identity documents until the service handling is confirmed.'
+          : fictionalOnlyMode
+            ? 'The file picker is disabled in this mode. Do not select or submit identity documents or enter identity numbers.'
+            : 'The fictional sample is read-only. Check this service’s privacy notice before sharing personal information; do not send identity documents or identity numbers.'}</p>}
+        {!uploadsDisabled && <p>Your browser sends the file to <strong>{window.location.host}/api</strong> for extraction. A proxy or hosting service may route it to the configured API host. Original bytes pass through API memory during extraction and are not saved to the encrypted case payload. {retentionDays
+          ? `Extracted case details and chat are encrypted while stored and expire after ${retentionDays} days without API activity.`
+          : 'Extracted case details and chat are encrypted while stored.'} Deleting the case removes the live database record, but does not guarantee removal from unmanaged backups, logs, host copies or browser downloads.</p>}
         <details>
           <summary>How this file and case are handled</summary>
           <ul>
             <li>{uploadHandling}</li>
             <li>{statelessPreview
-              ? 'PatraPilot does not save the sample case or chat.'
-              : !healthConfirmed ? 'Storage, retention, and deletion details are unavailable until the API health check succeeds.'
-                : retentionDays
-                  ? `Extracted details, corrections and chat are encrypted while stored. This case expires after ${retentionDays} days without activity; you can delete it sooner.`
-                  : 'Extracted details, corrections and chat are encrypted while stored. You can delete the live case sooner.'}</li>
+              ? 'PatraPilot does not save the sample case or chat. Each follow-up sends your question and up to six prior chat turns to this service; the thread stays in this tab until you leave, reload, or open a case.'
+              : !modeConfirmed ? 'Storage, retention, and deletion details are unavailable until the API confirms service and preview mode.'
+                : encryptedCaseStore && retentionDays
+                  ? `Case records are encrypted while stored and expire after ${retentionDays} days without activity. Deletion removes the live database record but does not guarantee removal from unmanaged backups, logs, host copies, or browser downloads.`
+                  : encryptedCaseStore ? 'Case records are encrypted while stored. Deleting a case removes the live database record but does not guarantee removal from unmanaged backups, logs, host copies, or browser downloads.'
+                    : 'The service has not confirmed its case storage mode. Review its privacy notice before sharing personal information.'}</li>
             <li>{statelessPreview
-              ? 'This preview does not accept files or send uploaded documents to hosted model providers.'
-              : !healthConfirmed ? 'Do not send identity documents or identity numbers until service handling is confirmed.'
-                : 'Backups and hosting logs can have separate retention. This build does not send real-case documents to hosted model providers. If the service is remotely hosted, verify its location and privacy notice first. The public preview does not accept files.'}</li>
+              ? 'This stateless preview accepts no files and saves no sample or chat server-side; hosting logs may have separate retention. It does not send uploaded documents to hosted model providers.'
+              : !modeConfirmed ? 'Do not send identity documents or identity numbers until service handling is confirmed.'
+                : 'Backups, hosting logs, proxy buffers and host copies can have separate handling or retention. Hosted model consultation is restricted to explicitly synthetic cases and real-case documents are not sent to hosted model providers. Verify the actual API host, location and privacy notice before sharing personal information.'}</li>
           </ul>
         </details>
         {!uploadsDisabled && <label className="upload-dialog-consent"><input type="checkbox" required checked={privacyConsent}
           onChange={(event) => setPrivacyConsent(event.target.checked)} />
-          <span>I have read this notice and want this service to process this file for extraction.</span>
+          <span>I have read this processing notice and acknowledge this file will be sent for extraction.</span>
         </label>}
+        {!uploadsDisabled && <small className="upload-acknowledgement-note">This acknowledgement records the displayed notice. It is not proof of identity, a complete privacy notice, or a legal determination.</small>}
       </section>
       {state.error && <p className="inline-error" role="alert">{state.error}</p>}
       {state.activity && <p className="upload-progress" role="status">{state.activity.label} <strong>{state.activity.documentName}</strong></p>}
@@ -606,8 +612,7 @@ function WorkflowGuide({ state, guide, upload, review, skip, showChecklist, ask,
       {kind === 'questions' && !readOnly && <ProfileForm fields={questions} profile={state.caseData.profile}
         update={state.updateProfile} busy={state.busy} />}
       {kind === 'evidence' && <RequirementGroups groups={[group]} upload={upload} readOnly={readOnly} />}
-      {['eligibility', 'coverage'].includes(kind) && <Sources items={kind === 'eligibility'
-        ? state.report.eligibility[0].sources : state.report.official_help} />}
+      {['eligibility', 'coverage'].includes(kind) && <Sources items={nextActionSources(state.report, kind)} />}
       <div className="guide-actions">
         {readOnly && !previewStart && <p className="muted">{state.caseData?.is_demo
           ? 'This fictional example is read-only in the hosted preview.'
@@ -661,10 +666,14 @@ function PreparationSummary({ text, includePersonalDetails, setIncludePersonalDe
 
 function ChatChecklist({ state, upload, summaryText, includePersonalDetails, setIncludePersonalDetails, downloadSummary, printSummary, readOnly = false }) {
   const { report, caseData } = state;
-  const persistentService = healthCheckSucceeded(state.health) && state.health?.public_preview_read_only !== true;
+  const persistentService = hasEncryptedCaseStore(state.health);
   if (!caseData || !report) return <p className="muted">Add your application or enter case details to see your checklist.</p>;
   return <>
     <CaseOverview caseData={caseData} report={report} />
+    <div className="checklist-legend" aria-label="How to read this checklist">
+      <p><strong>Official requirements</strong><span>Use the cited checklist and case conditions as your main guide.</span></p>
+      <p><strong>Optional safety-net notes</strong><span>Extra preparation only; these notes do not change the official checklist.</span></p>
+    </div>
     <PreparationSummary text={summaryText} includePersonalDetails={includePersonalDetails}
       setIncludePersonalDetails={setIncludePersonalDetails} download={downloadSummary} print={printSummary}
       persistentService={persistentService} />
@@ -706,138 +715,88 @@ function ChatChecklist({ state, upload, summaryText, includePersonalDetails, set
   </>;
 }
 
-function WelcomeScene({ state, upload, demo, onRouteLand }) {
-  const [landed, setLanded] = useState(false);
-  const [settled, setSettled] = useState(false);
-  const [introCycle, setIntroCycle] = useState(0);
-  const settleTimer = useRef(null);
-  const arrivalGuard = useRef(false);
-  const healthConfirmed = healthCheckSucceeded(state.health);
-  const statelessPreviewFlag = state.health?.public_preview_read_only === true;
-  const statelessPreview = healthConfirmed && statelessPreviewFlag;
-  const persistentService = healthConfirmed && !statelessPreviewFlag;
-  const uploadsDisabled = !healthConfirmed || statelessPreviewFlag || state.health?.synthetic_only_uploads !== false;
+function WelcomeScene({ state, upload, demo }) {
+  const modeConfirmed = chatModeIsConfirmed(state.health);
+  const developmentCheckout = import.meta.env.DEV;
+  const readOnlyPreview = isReadOnlyPreview(state.health);
+  const statelessPreview = isStatelessPreview(state.health);
+  const encryptedCaseStore = hasEncryptedCaseStore(state.health);
+  const uploadsDisabled = developmentCheckout || !modeConfirmed || readOnlyPreview || state.health?.synthetic_only_uploads !== false;
+  const fictionalOnlyMode = developmentCheckout || readOnlyPreview || state.health?.synthetic_only_uploads !== false;
   const retentionDays = positiveRetentionDays(state.health);
-  const uploadHandling = !healthConfirmed ? 'Upload safeguards and storage details are not confirmed; file uploads are paused.'
-    : statelessPreview ? 'File uploads are off; the fixed fictional sample is rebuilt for each request.'
-      : uploadsDisabled ? 'The public preview does not accept file uploads; its sample documents are fictional.'
-        : 'The configured PatraPilot service receives files for extraction. Original bytes are not saved in the case record.';
-  useEffect(() => () => window.clearTimeout(settleTimer.current), []);
-  function finishIntro(skip = false) {
-    const firstArrival = !arrivalGuard.current;
-    arrivalGuard.current = true;
-    setLanded(true);
-    if (firstArrival || skip) onRouteLand?.();
-    if (skip || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      window.clearTimeout(settleTimer.current);
-      setSettled(true);
-      return;
-    }
-    window.clearTimeout(settleTimer.current);
-    settleTimer.current = window.setTimeout(() => setSettled(true), 1420);
-  }
-  function replayIntro() {
-    window.clearTimeout(settleTimer.current);
-    arrivalGuard.current = false;
-    setLanded(false);
-    setSettled(false);
-    setIntroCycle((value) => value + 1);
-  }
+  const uploadHandling = !modeConfirmed ? 'Service and preview mode are not confirmed. File uploads are paused.'
+    : fictionalOnlyMode ? 'This mode is for fictional or public-source material only. User file uploads are disabled; do not select identity documents or enter identity numbers.'
+    : statelessPreview ? 'File uploads are off. The fictional sample is rebuilt for each request.'
+      : readOnlyPreview ? 'The fictional sample is read-only and file uploads are off in this preview.'
+        : uploadsDisabled ? 'File uploads are off in this build; the sample uses fictional files.'
+          : `The browser sends selected files to ${window.location.host}/api for extraction; a proxy or host may route them to the configured API service. Original bytes pass through API memory during extraction and are not saved to the encrypted case payload.`;
   const privacyDetails = <details className="privacy-brief">
-    <summary>How your information is handled</summary>
+    <summary>Privacy and file handling</summary>
     <ul>
+      <li>PatraPilot is independent and not affiliated with Passport Seva or the Government of India. Passport officials decide eligibility, document acceptance and issuance.</li>
       <li>{uploadHandling}</li>
-      {statelessPreview ? <>
-        <li>PatraPilot does not save the sample case or chat.</li>
-        <li>Never send identity documents or identity numbers to this preview.</li>
-      </> : persistentService ? <>
-        <li>Extracted fields, corrections and chat are encrypted in storage. Access uses a random case token held in this browser tab.</li>
-        <li>{retentionDays
-          ? `Cases expire after ${retentionDays} inactive days. Delete a case sooner from its case file. Deployment backups and logs may have separate retention.`
-          : 'You can delete a case from its case file. Deployment backups and logs may have separate retention.'}</li>
-        <li>{uploadsDisabled
-          ? 'The public preview uses only its fictional sample. Never send identity documents to this demo.'
-          : 'Review the service location, privacy notice and retention terms before sending an identity document.'}</li>
-      </> : <>
-        <li>Storage, retention, and deletion details are unavailable until the API health check succeeds.</li>
-        <li>Do not send identity documents or identity numbers until service handling is confirmed.</li>
-      </>}
+      {statelessPreview
+        ? <li>PatraPilot does not save the fictional sample case or chat. Each follow-up sends your question and up to six prior chat turns to this service; the thread stays in this tab until you leave, reload, or open a case. Hosting logs may have separate retention.</li>
+        : encryptedCaseStore
+          ? <li>{retentionDays
+            ? readOnlyPreview
+              ? `The fictional sample case is encrypted while stored and expires after ${retentionDays} days without activity. Hosting logs or backups may have separate retention.`
+              : `Case profiles, extracted details, corrections and chat are encrypted while stored. Cases expire after ${retentionDays} days without API activity. Deletion removes the live database record but does not guarantee removal from unmanaged backups, logs, host copies, or browser downloads.`
+            : readOnlyPreview ? 'The fictional sample case is encrypted while stored. Hosting logs or backups may have separate retention.'
+              : 'Case profiles, extracted details, corrections and chat are encrypted while stored. Deletion removes the live database record but does not guarantee removal from unmanaged backups, logs, host copies, or browser downloads.'}</li>
+          : <li>{modeConfirmed
+            ? 'The service has not confirmed its case storage mode. Review its privacy notice before sharing personal information.'
+            : 'Storage, retention and deletion details are unavailable until the API and preview mode are confirmed.'}</li>}
+      {readOnlyPreview && state.health?.read_only_demo_chat === true && !statelessPreview &&
+        <li>For this fixed read-only sample, each question and up to six prior chat turns are sent to this service. Chat turns stay in this tab and are not saved with the encrypted case; hosting logs or backups may have separate retention.</li>}
+      {readOnlyPreview && !statelessPreview && state.health?.read_only_demo_chat !== true &&
+        <li>General questions send the question and up to six prior chat turns to this service for an answer. That thread stays in this tab and is not saved with the case; hosting logs or backups may have separate retention.</li>}
+      <li>{fictionalOnlyMode
+        ? 'This mode has no approved public real-document handling. User uploads are disabled and hosted model consultation is limited to explicitly synthetic cases.'
+        : uploadsDisabled ? 'File uploads are unavailable in this service mode.'
+          : 'Hosted model consultation is restricted to explicitly synthetic cases; real-case documents are not sent to hosted model providers. Verify the actual API host and its privacy terms.'}</li>
+      <li>{fictionalOnlyMode
+        ? 'This mode is limited to fictional or public-source material. File uploads are disabled; do not select identity documents or enter identity numbers.'
+        : uploadsDisabled ? 'Do not send identity documents or identity numbers while file handling is unavailable.'
+          : 'Verify the actual API host, provider, service location, privacy notice and retention terms before sending personal documents.'}</li>
     </ul>
   </details>;
-  return <>
-    <section className={`welcome-scene chat-welcome${landed ? ' is-arrived' : ''}${settled ? ' is-settled' : ''}`}
-      aria-label={settled ? 'PatraPilot conversation welcome' : undefined}
-      aria-labelledby={settled ? undefined : 'chat-welcome-title'}>
-      {!settled && <>
-        <div className="welcome-copy">
-          <p className="welcome-eyebrow">Passport prep, one conversation at a time</p>
-          <h1 id="chat-welcome-title">Let’s get your passport file ready.</h1>
-          <p>{uploadsDisabled
-            ? 'Ask a general passport question or walk through the fictional sample. I’ll help you compare details and follow the official rules, one clear step at a time.'
-            : 'Show me your application, appointment receipt, or the question holding you up. I’ll help you compare the details and follow the official rules, one clear step at a time.'}</p>
-          <div className="welcome-actions">
-            <button className="action primary" type="button" onClick={demo} disabled={!!state.busy}>
-              Walk through a sample case <ArrowRight size={17} />
-            </button>
-            {!uploadsDisabled && <button className="action secondary" type="button" onClick={() => upload()} disabled={!!state.busy}>
-              <UploadSimple size={19} /> Add a document
-            </button>}
-          </div>
-          <p className="local-note"><ShieldCheck size={18} /> {uploadsDisabled
-            ? statelessPreview ? 'Fixed fictional sample · rebuilt per request · no saved case or chat · uploads off.'
-              : healthConfirmed ? 'This preview uses fictional files only; uploads are off.'
-                : 'Upload safeguards are not confirmed · files are paused.'
-            : retentionDays
-              ? `Original file bytes are discarded after extraction. The encrypted case expires after ${retentionDays} inactive days.`
-              : 'Original file bytes are discarded after extraction. Extracted details and chat are encrypted while stored.'}</p>
-          {!landed && <button className="text-button welcome-skip" type="button" onClick={() => finishIntro(true)}>
-            Skip the arrival and open chat
-          </button>}
-          {privacyDetails}
-        </div>
-        <div className="route-art">
-          <span className="route-caption" aria-hidden="true">{uploadsDisabled ? 'YOUR QUESTION' : 'YOUR FILE'} <i /> YOUR NEXT STEP</span>
-          <PassportGlobe key={introCycle} onLand={() => finishIntro()} />
-        </div>
-        <ol className="welcome-journey" aria-label="How PatraPilot helps">
-          <li><span className="journey-number">01</span><div><strong>Start</strong><small>{uploadsDisabled ? 'Ask or try the sample.' : 'Ask or add files.'}</small></div></li>
-          <li><span className="journey-number">02</span><div><strong>Compare</strong><small>Check names and dates.</small></div></li>
-          <li><span className="journey-number">03</span><div><strong>Prepare</strong><small>Follow official sources.</small></div></li>
-        </ol>
-      </>}
-      {landed && !settled && <>
-        <svg className="arrival-link" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
-          <path className="arrival-path" d="M 786 220 C 862 355 625 443 93 286" />
-          <circle className="arrival-runner" r="5" cx="0" cy="0">
-            <animateMotion dur=".96s" begin="0s" fill="freeze" path="M 786 220 C 862 355 625 443 93 286" />
-          </circle>
-        </svg>
-        <div className="arrival-message" role="status" aria-live="polite">
-          <span className="assistant-mark" aria-hidden="true">P</span>
-          <div><strong>PatraPilot</strong><p>Hi, I’m here. What part of your passport application are you working through?</p></div>
-        </div>
-      </>}
-      {settled && <div className="settled-greeting" role="status" aria-live="polite">
-        <span className="assistant-mark" aria-hidden="true">P</span>
-        <div className="settled-copy"><strong>PatraPilot</strong>
-          <p>Hi. What are you trying to sort out?</p>
-          <span>{uploadsDisabled
-            ? 'We can explore the fictional sample or answer a general passport question.'
-            : 'We can check a document, untangle a passport rule, or work through your next step together.'}</span>
-        </div>
-        <div className="settled-orbit" aria-hidden="true"><PassportGlobe staticArrival /></div>
-        <div className="settled-actions">
-          <button className="text-button" type="button" onClick={replayIntro} aria-label="Replay the globe arrival introduction">
-            <ArrowCounterClockwise size={15} aria-hidden="true" /> Replay arrival
-          </button>
-            <button className="settled-sample" type="button" onClick={demo} disabled={!!state.busy}>
-              Walk through a sample case <ArrowRight size={15} aria-hidden="true" />
-            </button>
-          {privacyDetails}
-        </div>
-      </div>}
-    </section>
-  </>;
+  return <section className="welcome-scene chat-welcome chat-intake" aria-labelledby="chat-welcome-title">
+    <div className="intake-illustration"><PassportArrival /></div>
+    <div className="welcome-copy">
+      <p className="welcome-eyebrow">Independent passport preparation</p>
+      <h1 id="chat-welcome-title">What would you like to work through?</h1>
+      <p>{uploadsDisabled
+        ? !modeConfirmed
+          ? 'Service mode is unconfirmed. Messages and the sample are paused until storage and chat capabilities are checked.'
+          : fictionalOnlyMode
+            ? 'Ask about Non-ECR, a document mismatch, or an appointment. Open the built-in fictional sample to see the document flow; this mode accepts only fictional/public-source material and no user files.'
+          : readOnlyPreview
+            ? 'Ask about Non-ECR, a document mismatch, or an appointment. You can also open the fictional sample; keep identity details out of this preview.'
+            : 'Ask about Non-ECR, a document mismatch, or an appointment. You can also explore the fictional sample while file uploads are off.'
+        : 'Ask about Non-ECR, a document mismatch, or an appointment. Add an application or receipt when you want to compare details.'}</p>
+      <div className="welcome-actions">
+        {!uploadsDisabled && <button className="action primary" type="button" onClick={() => upload()} disabled={!!state.busy}>
+          <UploadSimple size={18} aria-hidden="true" /> Add a document <ArrowRight size={16} aria-hidden="true" />
+        </button>}
+        {uploadsDisabled && modeConfirmed && <button className="action primary" type="button" onClick={demo} disabled={!!state.busy}>
+          <FileText size={17} aria-hidden="true" /> Open the fictional sample <ArrowRight size={16} aria-hidden="true" />
+        </button>}
+        {!uploadsDisabled && <button className="action secondary" type="button" onClick={demo} disabled={!!state.busy}>
+          Explore a fictional case
+        </button>}
+      </div>
+      <p className="intake-principle"><strong>Official requirements first.</strong> Optional safety-net notes are labeled separately.</p>
+      <p className="local-note"><ShieldCheck size={16} aria-hidden="true" /> {uploadsDisabled
+        ? !modeConfirmed ? 'Service mode is unconfirmed. Messages, uploads, and new cases are paused.'
+          : fictionalOnlyMode ? 'Fictional/public-source material only · uploads off · do not enter identity documents or numbers.'
+          : statelessPreview ? 'Fixed fictional sample · uploads off · general questions only until you open the sample.'
+            : readOnlyPreview ? 'Fictional sample · read-only · uploads off.'
+              : 'File uploads are off in this build.'
+        : 'Your selected file goes to the configured service for extraction. Review the upload notice before sending.'}</p>
+      {privacyDetails}
+    </div>
+  </section>;
 }
 
 function App() {
@@ -847,8 +806,8 @@ function App() {
   const [summaryPersonalChoice, setSummaryPersonalChoice] = useState({ caseId: null, enabled: false });
   const [reviewed, setReviewed] = useState({ caseId: null, keys: new Set() });
   const activeId = state.caseData?.id;
-  const persistentService = healthCheckSucceeded(state.health) && state.health?.public_preview_read_only !== true;
-  const readOnlyDemo = state.health?.public_preview_read_only === true && state.caseData?.is_demo === true;
+  const persistentService = hasEncryptedCaseStore(state.health) && !isReadOnlyPreview(state.health);
+  const readOnlyDemo = isReadOnlyPreview(state.health) && state.caseData?.is_demo === true;
   const guide = nextAction(state.caseData, state.report, reviewed.caseId === activeId ? reviewed.keys : new Set(),
     (field) => fieldNames[field] || titleOf(field));
   const includeSummaryPersonalDetails = isSummaryPersonalChoiceEnabled(summaryPersonalChoice, activeId);
@@ -902,7 +861,11 @@ function App() {
   return <div className="app-shell mode-chat">
     <a className="skip-link" href="#content">Skip to content</a>
     <header className="topbar">
-      <button className="wordmark" onClick={() => switchTab('Checklist')} aria-label="PatraPilot home"><PaperPlaneTilt size={29} weight="fill" aria-hidden="true" /> PatraPilot</button>
+      {state.caseData
+        ? <button type="button" className="wordmark" onClick={switchTab} aria-label="Open your case file">
+          <PaperPlaneTilt size={29} weight="fill" aria-hidden="true" /> PatraPilot
+        </button>
+        : <span className="wordmark"><PaperPlaneTilt size={29} weight="fill" aria-hidden="true" /> PatraPilot</span>}
       <p className="topbar-promise">Independent guidance. Official sources. Your next clear step.</p>
     </header>
     <main id="content" aria-busy={!!state.busy}>
@@ -914,7 +877,7 @@ function App() {
           includePersonalDetails={includeSummaryPersonalDetails}
           setIncludePersonalDetails={(enabled) => setSummaryPersonalChoice({ caseId: activeId, enabled })}
           downloadSummary={downloadSummary} printSummary={printSummary} readOnly={readOnlyDemo} />}
-        welcome={(attach, onRouteLand) => <WelcomeScene state={state} upload={attach} demo={demo} onRouteLand={onRouteLand} />}
+        welcome={(attach) => <WelcomeScene state={state} upload={attach} demo={demo} />}
         checklistRequest={checklistRequest} />}
       {summaryText && <section className="appointment-summary-print" aria-hidden="true"><h1>PatraPilot — appointment-day preparation summary</h1><pre>{summaryText}</pre></section>}
     </main>
