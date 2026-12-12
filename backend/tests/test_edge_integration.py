@@ -18,7 +18,11 @@ def specimen(*rows):
 
 
 @pytest.fixture
-def client(tmp_path):
+def client(tmp_path, monkeypatch):
+    # All uploaded files in this integration suite are fictional fixtures.
+    monkeypatch.setenv("PATRA_ENV", "development")
+    monkeypatch.setenv("PATRA_REAL_DOCUMENTS_ENABLED", "1")
+    monkeypatch.setenv("PATRA_PRIVACY_REVIEWED", "1")
     with TestClient(create_app(
         tmp_path / "cases.sqlite3",
         today=lambda: date(2026, 11, 28),

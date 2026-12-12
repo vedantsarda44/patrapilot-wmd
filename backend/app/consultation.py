@@ -331,8 +331,7 @@ class LocalChecklist:
 
         query = message.casefold().strip()
         if re.fullmatch(r"(hi|hello|hey|good morning|good evening)[!.\s]*", query):
-            return reply(["Hi. What are you trying to sort out for your passport appointment? "
-                          "I can walk through a document difference or help you see what to bring."])
+            return reply(["Hi! What are you trying to check? I can help compare a document or review your checklist."])
 
         faq = _source_faq(report, message)
         if faq:
@@ -378,22 +377,22 @@ class LocalChecklist:
         if findings:
             issue = findings[0]
             field = issue["field"].replace("_", " ")
-            lines.append(f"I’d start with your {field}. I found two values, {issue['left']['value']} and "
+            lines.append(f"Compare your {field} across the records: {issue['left']['value']} and "
                          f"{issue['right']['value']}. {issue['next_step']}")
 
         primary = next((group for group in groups if group["status"] != "conditional"), None)
         if primary:
             label = primary["label"]
-            lead = f"The first checklist item I’d review is {label}."
+            lead = f"Start with {label}."
             if findings:
-                lead = f"The checklist entry to use here is {label}."
+                lead = f"Check {label} against the records."
             detail = primary["note"]
             if re.search(r"\b(bring|options?|alternatives?|which|documents?|instead)\b", query):
                 options = [item["label"] for item in primary["options"]]
                 if primary.get("operator") == "all":
-                    detail += " The checklist lists " + ", ".join(options) + "." if options else ""
+                    detail += " Use the full set shown in Checklist." if options else ""
                 elif options:
-                    detail += " Open Checklist for the listed options and their conditions."
+                    detail += " Open Checklist to choose an option and review its conditions."
             lines.append(f"{lead} {detail}")
             source_ids.extend(primary["source_ids"])
         elif groups:
@@ -413,7 +412,7 @@ class LocalChecklist:
             lines.append(report["coverage_gaps"][0])
             source_ids.extend(item["id"] for item in report.get("official_help", []))
         if not lines:
-            lines.append("I don’t have enough verified information to answer that yet. Which document or detail are you trying to check?")
+            lines.append("What document or detail are you checking? I don't have verified guidance for it yet.")
 
         tip = next((item for item in report.get("recommendations", [])
                     if topic is None or item["topic"] == topic), None)
@@ -442,9 +441,11 @@ If a user wants wording, offer a truthful draft only and identify it as a draft.
 and only official source IDs from the supplied case data that you actually rely on in the separate
 source_ids field. The answer text is shown to the applicant and the source IDs are rendered as
 links below it; do not put raw source IDs or URLs in the answer text.
-Answer the user's specific question in the first sentence and keep the reply concise and plain.
-Do not paste the full checklist when the user asks for a definition. Treat an applicant's form
-answer as their recorded claim, not as proof that an eligibility category is met. The cases you
+Answer the user's question or give the next useful step in the first sentence. Keep the reply
+concise and plain, using short paragraphs. Do not open with generic pleasantries or acknowledgments.
+Do not paste the full checklist or repeat every option when the user asks for one item or a next step;
+point to the relevant checklist section. Ask one focused follow-up when a missing fact prevents an
+answer. Treat an applicant's form answer as their recorded claim, not as proof that an eligibility category is met. The cases you
 see may be synthetic. Never claim you filed or verified anything externally."""
 
 

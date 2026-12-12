@@ -1,5 +1,5 @@
 {
-  "cases_file": "20261206T052042Z-n1500-s20261206.cases.jsonl",
+  "cases_file": null,
   "cases_per_second": 2.364,
   "completed_cases": 1500,
   "database": "temporary isolated SQLite, removed at process exit",
@@ -9,7 +9,7 @@
   "extraction_anchor_failures": 0,
   "failure_count": 0,
   "failures": [],
-  "finished_at": "2026-12-06T05:31:17.379730+00:00",
+  "finished_at": "2026-12-06T11:01:17.37973+05:30",
   "fixture_metadata_file": "stress_fixtures_v1.json",
   "fixture_metadata_sha256": "de3bdd61f257088881b64d2e5ac86267a1e00ee39e64f160f02f2861203babdd",
   "flagsmith_used": false,
@@ -126,9 +126,10 @@
   "scenario_family_filter": null,
   "seed": 20261206,
   "source_sha256": "43bf0aa41693d2f1ec5b32d08f5f5744fcdaab2133b21cfebddb5d52934650c8",
-  "started_at": "2026-12-06T05:20:42.844737+00:00",
+  "started_at": "2026-12-06T10:50:42.844737+05:30",
   "status": "complete",
   "synthetic_only": true,
   "today": "2026-11-29",
-  "wall_clock_ms": 634534.818
+  "wall_clock_ms": 634534.818,
+  "case_artifacts_included": false
 }

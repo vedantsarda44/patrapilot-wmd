@@ -72,13 +72,29 @@ export function nextAction(caseData, report, reviewed, fieldLabel) {
   if (report.coverage_gaps.length) {
     return {
       kind: 'coverage', title: 'Confirm the remaining requirements',
-      description: 'Some parts of this case need a check with Passport Seva. Open the official sources below.',
+      description: `This case is only partly covered. ${report.coverage_gaps[0]} Open the official sources below and confirm this point with Passport Seva.`,
     };
   }
   return {
     kind: 'originals', title: 'Check the originals before your appointment',
     description: 'Review the listed issuer and document conditions for each upload you plan to use.',
   };
+}
+
+export function nextActionSources(report, kind) {
+  if (kind === 'eligibility') return report?.eligibility?.[0]?.sources || [];
+  if (kind !== 'coverage') return [];
+
+  const officialHelp = report?.official_help || [];
+  const gapSourceIds = new Set(report?.coverage_gap_source_ids || []);
+  const gapSources = officialHelp.filter((source) => gapSourceIds.has(source.id));
+  return gapSources.length ? gapSources : officialHelp;
+}
+
+export function previewUploadFailureMessage(isReadOnlyPreview, failedAttachment) {
+  return isReadOnlyPreview && failedAttachment
+    ? 'The failed file was not added. Use the built-in fictional sample to see document comparison.'
+    : '';
 }
 
 function findingKey(item, index) {
